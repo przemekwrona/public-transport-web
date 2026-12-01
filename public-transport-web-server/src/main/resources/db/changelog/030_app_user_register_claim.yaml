@@ -1,0 +1,129 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-register-account-claim
+      author: pwrona
+      changes:
+        - createSequence:
+            sequenceName: app_user_register_claim_id_seq
+            startValue: 1
+            incrementBy: 1
+
+        - createTable:
+            tableName: app_user_register_claim
+            columns:
+              - column:
+                  name: app_user_register_claim_id
+                  type: integer
+                  defaultValueSequenceNext: app_user_register_claim_id_seq
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_app_user_register_claim
+                    nullable: false
+              - column:
+                  name: legal_entity_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tax_country_code
+                  type: varchar(3)
+                  defaultValue: pl
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tax_number
+                  type: varchar(10)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email_domain
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: phone_dial_code
+                  type: varchar(4)
+                  defaultValue: "+48"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: phone_number
+                  type: varchar(15)
+              - column:
+                  name: bus_line_count
+                  type: integer
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ip_address
+                  type: varchar(45)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: agency_registered
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+
+        - modifyDataType:
+            tableName: app_user
+            columnName: username
+            newDataType: varchar(255)
+        - modifyDataType:
+            tableName: app_user
+            columnName: email
+            newDataType: varchar(255)
+        - modifyDataType:
+            tableName: agency
+            columnName: agency_name
+            newDataType: varchar(255)
+
+      rollback:
+        - modifyDataType:
+            tableName: agency
+            columnName: agency_name
+            newDataType: varchar(50)
+        - modifyDataType:
+            tableName: app_user
+            columnName: email
+            newDataType: varchar(60)
+        - modifyDataType:
+            tableName: app_user
+            columnName: username
+            newDataType: varchar(60)
+        - dropTable:
+            tableName: app_user_register_claim
+        - dropSequence:
+            sequenceName: app_user_register_claim_id_seq
+
+  - changeSet:
+      id: add-agency-phone-dial-code-and-tax-country
+      author: pwrona
+      changes:
+        - addColumn:
+            tableName: agency
+            columns:
+              - column:
+                  name: phone_dial_code
+                  type: varchar(4)
+              - column:
+                  name: tax_country_code
+                  type: varchar(3)
+      rollback:
+        - dropColumn:
+            tableName: agency
+            columnName: tax_country_code
+        - dropColumn:
+            tableName: agency
+            columnName: phone_dial_code
