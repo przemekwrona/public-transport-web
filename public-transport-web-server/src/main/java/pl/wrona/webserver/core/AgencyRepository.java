@@ -14,6 +14,8 @@ public interface AgencyRepository extends JpaRepository<AgencyEntity, Long> {
 
     AgencyEntity findByAgencyCodeEquals(String agencyCode);
 
+    boolean existsByAgencyCode(String agencyCode);
+
     Optional<AgencyEntity> findByAppUser(AppUser appUser);
 
     @Query("SELECT a AS agency, COUNT(r) AS routeCount FROM AgencyEntity a LEFT JOIN a.routeEntities r GROUP BY a")
