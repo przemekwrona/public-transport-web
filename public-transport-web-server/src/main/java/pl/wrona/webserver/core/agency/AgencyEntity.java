@@ -44,7 +44,7 @@ public class AgencyEntity {
     @Column(name = "agency_code", unique = true)
     private String agencyCode;
 
-    @Column(name = "agency_name")
+    @Column(name = "agency_name", length = 255)
     private String agencyName;
 
     @Column(name = "agency_url")
@@ -52,6 +52,9 @@ public class AgencyEntity {
 
     @Column(name = "tax_number")
     private String texNumber;
+
+    @Column(name = "tax_country_code", length = 3)
+    private String taxCountryCode;
 
     @Column(name = "street")
     private String street;
@@ -85,6 +88,9 @@ public class AgencyEntity {
 
     @Column(name = "agency_phone")
     private String agencyPhone;
+
+    @Column(name = "phone_dial_code", length = 4)
+    private String phoneDialCode;
 
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "agency_owner_id", referencedColumnName = "app_user_id")
