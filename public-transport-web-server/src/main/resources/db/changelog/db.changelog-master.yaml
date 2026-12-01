@@ -114,3 +114,7 @@ databaseChangeLog:
   - include:
       file: 029_login_event.yaml
       relativeToChangelogFile: true
+
+  - include:
+      file: 030_app_user_register_claim.yaml
+      relativeToChangelogFile: true
