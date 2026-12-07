@@ -66,12 +66,7 @@ public class KeycloakAgencyProvisioner {
     }
 
     private String userId(String accessToken, String username) {
-        String uri = UriComponentsBuilder.fromUriString(keycloakAdminApi.admin("/users"))
-                .queryParam("username", username)
-                .queryParam("exact", "true")
-                .build()
-                .toUriString();
-        List<Map<String, Object>> users = keycloakAdminApi.get(accessToken, uri, KeycloakAdminApi.LIST);
+        List<Map<String, Object>> users = keycloakAdminApi.get(accessToken, keycloakAdminApi.usersByUsername(username), KeycloakAdminApi.LIST);
         if (users != null) {
             for (Map<String, Object> user : users) {
                 if (username.equals(user.get("username")) && user.get("id") instanceof String id && !id.isBlank()) {

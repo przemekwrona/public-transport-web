@@ -1,4 +1,4 @@
-package pl.wrona.webserver.mail;
+package pl.wrona.webserver.bussiness.admin.user.creator;
 
 import jakarta.mail.MessagingException;
 import lombok.AllArgsConstructor;
@@ -6,6 +6,9 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 import pl.wrona.webserver.config.AppProperties;
+import pl.wrona.webserver.mail.MailMessage;
+import pl.wrona.webserver.mail.MailProperties;
+import pl.wrona.webserver.mail.MailService;
 
 import java.util.List;
 import java.util.Locale;
@@ -29,7 +32,7 @@ public class WelcomeMailService {
 
         String body = templateEngine.process(TEMPLATE, context);
         List<MailMessage.InlineImage> images = List.of(
-                new MailMessage.InlineImage("logo", "mail/ns.png"));
+                new MailMessage.InlineImage("logo", "mail/nastepna-stacja.png"));
         MailMessage mailMessage = new MailMessage(
                 mailProperties.from(), mailProperties.fromName(), email, SUBJECT, body, Boolean.TRUE, images);
 

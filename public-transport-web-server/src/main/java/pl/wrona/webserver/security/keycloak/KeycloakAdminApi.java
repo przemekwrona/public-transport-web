@@ -11,6 +11,9 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -59,6 +62,10 @@ class KeycloakAdminApi {
         }
     }
 
+    String usersByUsername(String username) {
+        return admin("/users?username=" + URLEncoder.encode(username, StandardCharsets.UTF_8) + "&exact=true");
+    }
+
     String admin(String pathAndQuery) {
         String realmBase = realmBase();
         int index = realmBase.lastIndexOf(REALMS_MARKER);
@@ -70,7 +77,7 @@ class KeycloakAdminApi {
 
     <T> T get(String accessToken, String uri, ParameterizedTypeReference<T> bodyType) {
         return keycloakRestClient.get()
-                .uri(uri)
+                .uri(URI.create(uri))
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
                 .retrieve()
                 .body(bodyType);

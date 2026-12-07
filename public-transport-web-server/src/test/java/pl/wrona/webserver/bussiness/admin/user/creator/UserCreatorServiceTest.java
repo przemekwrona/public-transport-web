@@ -3,6 +3,7 @@ package pl.wrona.webserver.bussiness.admin.user.creator;
 import org.igeolab.iot.pt.server.api.model.CreateAppUserRequest;
 import org.igeolab.iot.pt.server.api.model.CreateAppUserResponse;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import pl.wrona.webserver.security.AppUser;
 import pl.wrona.webserver.security.AppUserRepository;
@@ -22,8 +23,9 @@ class UserCreatorServiceTest {
     private final AppUserRepository appUserRepository = mock(AppUserRepository.class);
     private final UserCreatorAppRolesRepository rolesRepository = mock(UserCreatorAppRolesRepository.class);
     private final KeycloakUserProvisioner keycloakUserProvisioner = mock(KeycloakUserProvisioner.class);
+    private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
     private final UserCreatorService userCreatorService = new UserCreatorService(
-            encoder, appUserRepository, rolesRepository, keycloakUserProvisioner);
+            encoder, appUserRepository, rolesRepository, keycloakUserProvisioner, eventPublisher);
 
     @Test
     void storesTheAccountAndCreatesItInKeycloak() {
@@ -39,6 +41,7 @@ class UserCreatorServiceTest {
 
         assertThat(response.getUsername()).isEqualTo("jan");
         verify(keycloakUserProvisioner).createUser("jan", "jan@example.com", "welcome1");
+        verify(eventPublisher).publishEvent(new UserCreatedEvent("jan", "jan@example.com"));
     }
 
 }

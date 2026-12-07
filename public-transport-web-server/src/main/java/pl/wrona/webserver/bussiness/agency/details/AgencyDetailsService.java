@@ -8,6 +8,8 @@ import pl.wrona.webserver.core.AgencyRepository;
 import pl.wrona.webserver.core.agency.AgencyEntity;
 import pl.wrona.webserver.security.PreAgencyAuthorize;
 
+import java.util.Optional;
+
 @Service
 @AllArgsConstructor
 public class AgencyDetailsService {
@@ -33,8 +35,8 @@ public class AgencyDetailsService {
         agencyAddress.flatNumber(agencyEntity.getFlatNumber());
         agencyAddress.postalCode(agencyEntity.getPostalCode());
         agencyAddress.postalCity(agencyEntity.getPostalCity());
-        agencyAddress.lon(agencyEntity.getLongitude().floatValue());
-        agencyAddress.lat(agencyEntity.getLatitude().floatValue());
+        agencyAddress.lon(Optional.of(agencyEntity).map(AgencyEntity::getLongitude).map(Double::floatValue).orElse(null));
+        agencyAddress.lat(Optional.of(agencyEntity).map(AgencyEntity::getLatitude).map(Double::floatValue).orElse(null));
 
         return new AgencyDetails()
                 .agencyName(agencyEntity.getAgencyName())

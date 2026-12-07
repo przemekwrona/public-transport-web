@@ -16,6 +16,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
+
+import jakarta.servlet.http.HttpServletRequest;
 import pl.wrona.webserver.security.AppUserDetailsService;
 import pl.wrona.webserver.security.keycloak.KeycloakJwtAuthenticationConverter;
 
@@ -74,7 +76,7 @@ public class SecurityConfiguration {
                 .cors(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(req -> req
                         .requestMatchers(WHITE_LIST_URL).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/register/confirm", "/api/v1/auth/register/password").permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(authTokenEntryPoint))
@@ -92,11 +94,19 @@ public class SecurityConfiguration {
     private static BearerTokenResolver bearerTokenResolver() {
         DefaultBearerTokenResolver delegate = new DefaultBearerTokenResolver();
         return request -> {
-            if (HttpMethod.POST.matches(request.getMethod()) && request.getRequestURI().endsWith("/api/v1/auth/login")) {
+            if (HttpMethod.POST.matches(request.getMethod()) && isAnonymousAuth(request)) {
                 return null;
             }
             return delegate.resolve(request);
         };
+    }
+
+    private static boolean isAnonymousAuth(HttpServletRequest request) {
+        String uri = request.getRequestURI();
+        return uri.endsWith("/api/v1/auth/login")
+                || uri.endsWith("/api/v1/auth/register")
+                || uri.endsWith("/api/v1/auth/register/confirm")
+                || uri.endsWith("/api/v1/auth/register/password");
     }
 
 }

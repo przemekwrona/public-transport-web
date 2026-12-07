@@ -25,8 +25,8 @@ export class AddHeaderInterceptor implements HttpInterceptor {
     intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
         // Get token
         const token: string = sessionStorage.getItem(LoginService.SESSION_STORAGE_AUTH_TOKEN_KEY) || '';
-        const isLogin = req.url.includes('/auth/login');
-        const clonedRequest = !isLogin && token
+        const isPublicAuth = req.url.includes('/auth/login') || req.url.includes('/auth/register');
+        const clonedRequest = !isPublicAuth && token
             ? req.clone({headers: req.headers.set('Authorization', `Bearer ${token}`)})
             : req;
 
@@ -43,7 +43,7 @@ export class AddHeaderInterceptor implements HttpInterceptor {
                     sessionStorage.setItem(LoginService.SESSION_STORAGE_AUTH_TOKEN_KEY, '');
                     sessionStorage.setItem(LoginService.SESSION_STORAGE_ROLES_KEY, '[]');
                     sessionStorage.setItem(AgencyStorageService.SESSION_STORAGE_INSTANCE_KEY, '');
-                    if (!isLogin) {
+                    if (!isPublicAuth) {
                         this._router.navigate(['/signin']);
                     }
                     return of();

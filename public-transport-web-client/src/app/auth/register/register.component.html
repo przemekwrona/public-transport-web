@@ -1,0 +1,205 @@
+<div class="grid grid-cols-1 md:grid-cols-2 min-h-screen">
+    <div class="flex justify-center items-center p-8">
+        <div class="flex w-full max-w-md flex-col gap-8">
+            <app-auth-brand/>
+            @if (registered) {
+                <div class="flex flex-col gap-4">
+                    <h1 class="text-lg font-semibold text-gray-900 m-0">
+                        {{ 'register.success.title' | transloco }}
+                    </h1>
+                    <p class="text-sm text-gray-700 m-0">
+                        @if (confirmationSeconds > 0) {
+                            {{ 'register.success.body' | transloco: { time: confirmationTime } }}
+                        } @else {
+                            {{ 'register.success.expired' | transloco }}
+                        }
+                    </p>
+                    <a class="text-sm text-gray-900 underline" routerLink="/signin">
+                        {{ 'register.success.signin' | transloco }}
+                    </a>
+                </div>
+            } @else {
+                <form class="flex flex-col gap-6" [formGroup]="form" (ngSubmit)="register()">
+                    <div class="company-website" aria-hidden="true">
+                        <label for="website">Website</label>
+                        <input id="website" type="text" name="website" formControlName="website" tabindex="-1" autocomplete="off"/>
+                    </div>
+                    <div class="flex flex-col gap-2 text-center">
+                        <h1 class="text-lg font-semibold text-gray-900 m-0">
+                            {{ 'register.header' | transloco }}
+                        </h1>
+                        <p class="text-sm text-gray-700 m-0">
+                            {{ 'register.subtitle' | transloco }}
+                        </p>
+                    </div>
+
+                    <p-fluid class="flex flex-col gap-6">
+                        <div class="flex flex-col gap-2">
+                            <label for="entityName" class="text-sm font-semibold text-gray-900">
+                                {{ 'register.entityName.label' | transloco }}
+                            </label>
+                            <input pInputText id="entityName" formControlName="entityName" autocomplete="organization"
+                                   [invalid]="invalid('entityName')"
+                                   [placeholder]="'register.entityName.placeholder' | transloco"/>
+                            @if (hasError('entityName', 'required')) {
+                                <p-message severity="error" variant="simple" size="small">
+                                    {{ 'register.entityName.required' | transloco }}
+                                </p-message>
+                            } @else if (hasError('entityName', 'maxlength')) {
+                                <p-message severity="error" variant="simple" size="small">
+                                    {{ 'register.entityName.maxLength' | transloco }}
+                                </p-message>
+                            }
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="flex flex-col gap-2">
+                                <label for="countryCode" class="text-sm font-semibold text-gray-900">
+                                    {{ 'register.countryCode.label' | transloco }}
+                                </label>
+                                <p-select inputId="countryCode"
+                                          formControlName="countryCode"
+                                          [options]="countries"
+                                          optionLabel="label"
+                                          optionValue="code"
+                                          [fluid]="true"
+                                          class="w-full">
+                                    <ng-template #item let-country>
+                                        <ng-container [ngTemplateOutlet]="countryOption" [ngTemplateOutletContext]="{$implicit: country}"/>
+                                    </ng-template>
+                                    <ng-template #selectedItem let-country>
+                                        @if (country) {
+                                            <ng-container [ngTemplateOutlet]="countryOption" [ngTemplateOutletContext]="{$implicit: country}"/>
+                                        }
+                                    </ng-template>
+                                </p-select>
+                            </div>
+                            <div class="md:col-span-2 flex flex-col gap-2">
+                                <label for="taxNumber" class="text-sm font-semibold text-gray-900">
+                                    {{ 'register.taxNumber.label' | transloco }}
+                                </label>
+                                <input pInputText id="taxNumber" formControlName="taxNumber" autocomplete="off"
+                                       maxlength="10"
+                                       [invalid]="invalid('taxNumber')"
+                                       [placeholder]="'register.taxNumber.placeholder' | transloco"/>
+                                @if (hasError('taxNumber', 'required')) {
+                                    <p-message severity="error" variant="simple" size="small">
+                                        {{ 'register.taxNumber.required' | transloco }}
+                                    </p-message>
+                                } @else if (hasError('taxNumber', 'taxNumber')) {
+                                    <p-message severity="error" variant="simple" size="small">
+                                        {{ (form.controls.countryCode.value?.trim().toLowerCase() === 'pl' ? 'register.taxNumber.invalid' : 'register.taxNumber.format') | transloco }}
+                                    </p-message>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-2">
+                            <label for="email" class="text-sm font-semibold text-gray-900">
+                                {{ 'register.email.label' | transloco }}
+                            </label>
+                            <input pInputText id="email" type="email" formControlName="email" autocomplete="email"
+                                   [invalid]="invalid('email')"
+                                   [placeholder]="'register.email.placeholder' | transloco"/>
+                            @if (hasError('email', 'required')) {
+                                <p-message severity="error" variant="simple" size="small">
+                                    {{ 'register.email.required' | transloco }}
+                                </p-message>
+                            } @else if (hasError('email', 'email') || hasError('email', 'maxlength')) {
+                                <p-message severity="error" variant="simple" size="small">
+                                    {{ 'register.email.invalid' | transloco }}
+                                </p-message>
+                            }
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="flex flex-col gap-2">
+                                <label for="phoneDialCode" class="text-sm font-semibold text-gray-900">
+                                    {{ 'register.phoneDialCode.label' | transloco }}
+                                </label>
+                                <p-select inputId="phoneDialCode"
+                                          formControlName="phoneDialCode"
+                                          [options]="dialCodes"
+                                          optionLabel="label"
+                                          optionValue="code"
+                                          [fluid]="true"
+                                          class="w-full">
+                                    <ng-template #item let-dialCode>
+                                        <ng-container [ngTemplateOutlet]="countryOption" [ngTemplateOutletContext]="{$implicit: dialCode}"/>
+                                    </ng-template>
+                                    <ng-template #selectedItem let-dialCode>
+                                        @if (dialCode) {
+                                            <ng-container [ngTemplateOutlet]="countryOption" [ngTemplateOutletContext]="{$implicit: dialCode}"/>
+                                        }
+                                    </ng-template>
+                                </p-select>
+                            </div>
+                            <div class="md:col-span-2 flex flex-col gap-2">
+                                <label for="phone" class="text-sm font-semibold text-gray-900">
+                                    {{ 'register.phone.label' | transloco }}
+                                </label>
+                                <input pInputText id="phone" type="tel" formControlName="phone" autocomplete="tel" inputmode="numeric"
+                                       maxlength="15"
+                                       [invalid]="invalid('phone')"
+                                       [placeholder]="'register.phone.placeholder' | transloco"/>
+                                @if (hasError('phone', 'required')) {
+                                    <p-message severity="error" variant="simple" size="small">
+                                        {{ 'register.phone.required' | transloco }}
+                                    </p-message>
+                                } @else if (hasError('phone', 'pattern')) {
+                                    <p-message severity="error" variant="simple" size="small">
+                                        {{ 'register.phone.invalid' | transloco }}
+                                    </p-message>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-2">
+                            <label for="busLineCount" class="text-sm font-semibold text-gray-900">
+                                {{ 'register.busLineCount.label' | transloco }}
+                            </label>
+                            <input pInputText id="busLineCount" type="number" formControlName="busLineCount" inputmode="numeric"
+                                   min="0" max="9999"
+                                   [invalid]="invalid('busLineCount')"
+                                   [placeholder]="'register.busLineCount.placeholder' | transloco"/>
+                            @if (hasError('busLineCount', 'required')) {
+                                <p-message severity="error" variant="simple" size="small">
+                                    {{ 'register.busLineCount.required' | transloco }}
+                                </p-message>
+                            } @else if (hasError('busLineCount', 'min') || hasError('busLineCount', 'max') || hasError('busLineCount', 'pattern')) {
+                                <p-message severity="error" variant="simple" size="small">
+                                    {{ 'register.busLineCount.invalid' | transloco }}
+                                </p-message>
+                            }
+                        </div>
+                    </p-fluid>
+
+                    <ng-template #countryOption let-country>
+                        <span class="flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 10" class="h-3 w-5 shrink-0 rounded-sm" aria-hidden="true">
+                                <rect width="16" height="5" fill="#ffffff"/>
+                                <rect y="5" width="16" height="5" fill="#dc143c"/>
+                                <rect width="16" height="10" fill="none" stroke="#d1d5db" stroke-width="0.5"/>
+                            </svg>
+                            <span>{{ country.label }}</span>
+                        </span>
+                    </ng-template>
+
+                    <button pButton type="submit" severity="success" [disabled]="saving" [loading]="saving">
+                        {{ 'register.submit' | transloco }}
+                    </button>
+
+                    <div class="flex flex-col items-center gap-2 text-sm">
+                        <a class="text-gray-900 underline" routerLink="/signin">
+                            {{ 'register.signin' | transloco }}
+                        </a>
+                        <a class="text-gray-900 underline" routerLink="/company">
+                            {{ 'register.back' | transloco }}
+                        </a>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+    <div class="hidden md:block branded-bg bg-cover bg-center"></div>
+</div>

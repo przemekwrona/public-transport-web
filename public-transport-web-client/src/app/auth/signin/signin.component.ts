@@ -1,42 +1,50 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {LoginService} from "../login.service";
-import {LoginAppUserRequest, LoginAppUserResponse} from "../../generated/public-transport-api";
-import {Router} from "@angular/router";
-import {NgxSpinnerService} from "ngx-spinner";
-import {finalize, map, switchMap, timer} from "rxjs";
+import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {FormsModule} from '@angular/forms';
+import {Router, RouterLink} from '@angular/router';
+import {TranslocoPipe} from '@jsverse/transloco';
+import {ButtonDirective} from 'primeng/button';
+import {Fluid} from 'primeng/fluid';
+import {InputText} from 'primeng/inputtext';
+import {Password} from 'primeng/password';
+import {finalize, map, switchMap, timer} from 'rxjs';
+import {LoginAppUserRequest, LoginAppUserResponse} from '../../generated/public-transport-api';
+import {AuthBrandComponent} from '../auth-brand.component';
+import {LoginService} from '../login.service';
 
 @Component({
     selector: 'app-signin',
+    imports: [
+        FormsModule,
+        RouterLink,
+        AuthBrandComponent,
+        TranslocoPipe,
+        ButtonDirective,
+        Fluid,
+        InputText,
+        Password
+    ],
     templateUrl: './signin.component.html',
     styleUrl: './signin.component.scss',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    standalone: true
 })
-export class SigninComponent implements OnInit {
+export class SigninComponent {
 
     public loginAppUserRequest: LoginAppUserRequest = {};
     public isLoggingIn = false;
 
-    public passwordInputType
-
-    private readonly spinnerName = 'signin';
     private readonly minimumEffectMs = 2000;
     private navigating = false;
 
-    constructor(private authService: LoginService, private router: Router, private spinner: NgxSpinnerService) {
+    constructor(private authService: LoginService, private router: Router) {
     }
 
-    ngOnInit(): void {
-        this.setPasswordInputPassword();
-    }
-
-    public login() {
+    public login(): void {
         if (this.isLoggingIn) {
             return;
         }
 
         this.isLoggingIn = true;
-        this.showSpinner();
         const startedAt = Date.now();
 
         this.authService.login(this.loginAppUserRequest).pipe(
@@ -47,7 +55,6 @@ export class SigninComponent implements OnInit {
             finalize(() => {
                 if (!this.navigating) {
                     this.isLoggingIn = false;
-                    this.hideSpinner();
                 }
             })
         ).subscribe({
@@ -57,44 +64,12 @@ export class SigninComponent implements OnInit {
                     if (!navigated) {
                         this.navigating = false;
                         this.isLoggingIn = false;
-                        this.hideSpinner();
                     }
                 }).catch(() => {
                     this.navigating = false;
                     this.isLoggingIn = false;
-                    this.hideSpinner();
                 });
             }
         });
-    }
-
-    private showSpinner(): void {
-        this.spinner.show(this.spinnerName, {
-            type: 'ball-scale-multiple',
-            size: 'large',
-            bdColor: 'rgba(51,51,51,0.8)',
-            color: '#fff',
-            fullScreen: true
-        });
-    }
-
-    private hideSpinner(): void {
-        this.spinner.hide(this.spinnerName);
-    }
-
-    public revertPasswordTypeInput(): void {
-        if (this.passwordInputType === 'password') {
-            this.setPasswordInputText();
-        } else {
-            this.setPasswordInputPassword();
-        }
-    }
-
-    public setPasswordInputPassword() {
-        this.passwordInputType = 'password';
-    }
-
-    public setPasswordInputText() {
-        this.passwordInputType = 'text';
     }
 }
