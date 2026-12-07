@@ -47,6 +47,13 @@ services:
       KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:-public-transport-web-secret}
       KEYCLOAK_PROVISIONING_CLIENT_ID: ${KEYCLOAK_PROVISIONING_CLIENT_ID:-public-transport-provisioning}
       KEYCLOAK_PROVISIONING_CLIENT_SECRET: ${KEYCLOAK_PROVISIONING_CLIENT_SECRET:-public-transport-provisioning-secret}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-Następna Stacja}
+      MAIL_TRUST_SERVER_CERTIFICATE: ${MAIL_TRUST_SERVER_CERTIFICATE:-false}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:4200}
     # Liquibase runs at startup, so Postgres has to accept connections first.
     # Keycloak must be ready so the resource server can read its signing keys.
     depends_on:

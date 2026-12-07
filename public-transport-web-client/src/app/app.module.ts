@@ -10,7 +10,6 @@ import {FormsModule} from "@angular/forms";
 import {RouterModule} from "@angular/router";
 import {routes} from "./app.routes";
 import {AgencyModule} from "./agency/agency.module";
-import {AuthModule} from "./auth/auth.module";
 import {AddHeaderInterceptor} from "./auth/auth.interceptor";
 import {BASE_PATH as API_BASE_PATH} from "./generated/public-transport-api";
 import {TranslocoRootModule} from './transloco-root.module';
@@ -41,7 +40,6 @@ export class MondayDateAdapter extends NativeDateAdapter {
         AgencyModule,
         MapModule,
         LandingModule,
-        AuthModule,
         FormsModule,
         TranslocoRootModule,
         UserListComponent,

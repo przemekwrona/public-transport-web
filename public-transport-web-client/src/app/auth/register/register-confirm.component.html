@@ -1,0 +1,20 @@
+<div class="grid grid-cols-1 md:grid-cols-2 min-h-screen">
+    <div class="flex justify-center items-center p-8">
+        <div class="flex w-full max-w-md flex-col gap-8">
+            <app-auth-brand/>
+            <h1 class="text-lg font-semibold text-gray-900 m-0">
+                @if (failed) {
+                    {{ 'register.confirm.invalid' | transloco }}
+                } @else {
+                    {{ 'register.confirm.working' | transloco }}
+                }
+            </h1>
+            @if (failed) {
+                <a class="text-sm text-gray-900 underline" routerLink="/register">
+                    {{ 'register.header' | transloco }}
+                </a>
+            }
+        </div>
+    </div>
+    <div class="hidden md:block branded-bg bg-cover bg-center"></div>
+</div>

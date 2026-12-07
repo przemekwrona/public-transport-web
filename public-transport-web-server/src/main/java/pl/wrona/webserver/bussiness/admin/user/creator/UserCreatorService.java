@@ -3,6 +3,7 @@ package pl.wrona.webserver.bussiness.admin.user.creator;
 import lombok.AllArgsConstructor;
 import org.igeolab.iot.pt.server.api.model.CreateAppUserRequest;
 import org.igeolab.iot.pt.server.api.model.CreateAppUserResponse;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +23,7 @@ public class UserCreatorService {
     private final AppUserRepository appUserRepository;
     private final UserCreatorAppRolesRepository userCreatorAppRolesRepository;
     private final KeycloakUserProvisioner keycloakUserProvisioner;
+    private final ApplicationEventPublisher eventPublisher;
 
 
     @Transactional
@@ -46,6 +48,9 @@ public class UserCreatorService {
                 createAppUserRequest.getUsername(),
                 createAppUserRequest.getEmail(),
                 createAppUserRequest.getPassword());
+        eventPublisher.publishEvent(new UserCreatedEvent(
+                createAppUserRequest.getUsername(),
+                createAppUserRequest.getEmail()));
 
         return new CreateAppUserResponse()
                 .username(createAppUserRequest.getUsername());

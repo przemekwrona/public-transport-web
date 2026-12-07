@@ -82,6 +82,49 @@ class KeycloakUserProvisionerTest {
     }
 
     @Test
+    void keepsAnExistingKeycloakUser() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(requestTo("http://keycloak:8080/realms/public-transport/protocol/openid-connect/token"))
+                .andRespond(withSuccess("{\"access_token\":\"provisioning-token\"}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://keycloak:8080/admin/realms/public-transport/users?username=jan&exact=true"))
+                .andExpect(method(GET))
+                .andRespond(withSuccess("[{\"id\":\"user-1\",\"username\":\"jan\"}]", MediaType.APPLICATION_JSON));
+
+        provisioner(builder).ensureUser("jan", "jan@example.com", "welcome1");
+
+        server.verify();
+    }
+
+    @Test
+    void createsAMissingUserAndWaitsUntilKeycloakCanFindThem() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(requestTo("http://keycloak:8080/realms/public-transport/protocol/openid-connect/token"))
+                .andRespond(withSuccess("{\"access_token\":\"provisioning-token\"}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://keycloak:8080/admin/realms/public-transport/users?username=przemek%2Bowner%40gmail.com&exact=true"))
+                .andExpect(method(GET))
+                .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://keycloak:8080/realms/public-transport/protocol/openid-connect/token"))
+                .andRespond(withSuccess("{\"access_token\":\"provisioning-token\"}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://keycloak:8080/admin/realms/public-transport/users"))
+                .andExpect(method(POST))
+                .andRespond(withStatus(HttpStatus.CREATED));
+        server.expect(requestTo("http://keycloak:8080/realms/public-transport/protocol/openid-connect/token"))
+                .andRespond(withSuccess("{\"access_token\":\"provisioning-token\"}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://keycloak:8080/admin/realms/public-transport/users?username=przemek%2Bowner%40gmail.com&exact=true"))
+                .andRespond(withSuccess("[]", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://keycloak:8080/realms/public-transport/protocol/openid-connect/token"))
+                .andRespond(withSuccess("{\"access_token\":\"provisioning-token\"}", MediaType.APPLICATION_JSON));
+        server.expect(requestTo("http://keycloak:8080/admin/realms/public-transport/users?username=przemek%2Bowner%40gmail.com&exact=true"))
+                .andRespond(withSuccess("[{\"id\":\"user-1\",\"username\":\"przemek+owner@gmail.com\"}]", MediaType.APPLICATION_JSON));
+
+        provisioner(builder).ensureUser("przemek+owner@gmail.com", "przemek+owner@gmail.com", "welcome1");
+
+        server.verify();
+    }
+
+    @Test
     void resetsThePasswordOfTheMatchingUser() {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();

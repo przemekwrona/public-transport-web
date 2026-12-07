@@ -2,14 +2,20 @@ package pl.wrona.webserver.security.keycloak;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClientResponseException;
-import org.springframework.web.util.UriComponentsBuilder;
 import pl.wrona.webserver.exception.BusinessException;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Component
 public class KeycloakUserProvisioner {
+
+    private static final String USER_EXISTS = "ERROR:202610240030";
+    private static final String USER_MISSING = "ERROR:202610240300";
+    private static final int USER_VISIBLE_ATTEMPTS = 10;
+    private static final Duration USER_VISIBLE_PAUSE = Duration.ofMillis(50);
 
     private final KeycloakAdminApi keycloakAdminApi;
 
@@ -18,11 +24,29 @@ public class KeycloakUserProvisioner {
     }
 
     public void createUser(String username, String email, String password) {
+        createUser(keycloakAdminApi.accessToken(), username, email, password);
+    }
+
+    public void ensureUser(String username, String email, String password) {
+        if (findUserId(username).isPresent()) {
+            return;
+        }
         try {
-            keycloakAdminApi.post(keycloakAdminApi.accessToken(), keycloakAdminApi.admin("/users"), userRepresentation(username, email, password));
+            createUser(username, email, password);
+        } catch (BusinessException exception) {
+            if (!USER_EXISTS.equals(exception.getExceptionCode())) {
+                throw exception;
+            }
+        }
+        awaitUser(username);
+    }
+
+    private void createUser(String accessToken, String username, String email, String password) {
+        try {
+            keycloakAdminApi.post(accessToken, keycloakAdminApi.admin("/users"), userRepresentation(username, email, password));
         } catch (RestClientResponseException exception) {
             if (exception.getStatusCode().value() == 409) {
-                throw new BusinessException("ERROR:202610240030", "User already exists in Keycloak");
+                throw new BusinessException(USER_EXISTS, "User already exists in Keycloak");
             }
             throw new IllegalStateException("Keycloak user provisioning failed with HTTP " + exception.getStatusCode().value(), exception);
         }
@@ -30,7 +54,8 @@ public class KeycloakUserProvisioner {
 
     public void changePassword(String username, String newPassword) {
         String accessToken = keycloakAdminApi.accessToken();
-        String userId = userId(accessToken, username);
+        String userId = userId(accessToken, username)
+                .orElseThrow(() -> new BusinessException(USER_MISSING, "User " + username + " does not exist in Keycloak"));
         try {
             keycloakAdminApi.put(accessToken, keycloakAdminApi.admin("/users/" + userId + "/reset-password"), Map.of(
                     "type", "password",
@@ -44,21 +69,41 @@ public class KeycloakUserProvisioner {
         }
     }
 
-    private String userId(String accessToken, String username) {
-        String uri = UriComponentsBuilder.fromUriString(keycloakAdminApi.admin("/users"))
-                .queryParam("username", username)
-                .queryParam("exact", "true")
-                .build()
-                .toUriString();
-        List<Map<String, Object>> users = keycloakAdminApi.get(accessToken, uri, KeycloakAdminApi.LIST);
+    private Optional<String> findUserId(String username) {
+        return userId(keycloakAdminApi.accessToken(), username);
+    }
+
+    private void awaitUser(String username) {
+        for (int attempt = 0; attempt < USER_VISIBLE_ATTEMPTS; attempt++) {
+            if (findUserId(username).isPresent()) {
+                return;
+            }
+            if (attempt < USER_VISIBLE_ATTEMPTS - 1) {
+                pause();
+            }
+        }
+        throw new BusinessException(USER_MISSING, "User " + username + " does not exist in Keycloak");
+    }
+
+    private static void pause() {
+        try {
+            Thread.sleep(USER_VISIBLE_PAUSE.toMillis());
+        } catch (InterruptedException exception) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("Interrupted while waiting for the Keycloak user", exception);
+        }
+    }
+
+    private Optional<String> userId(String accessToken, String username) {
+        List<Map<String, Object>> users = keycloakAdminApi.get(accessToken, keycloakAdminApi.usersByUsername(username), KeycloakAdminApi.LIST);
         if (users != null) {
             for (Map<String, Object> user : users) {
                 if (username.equals(user.get("username")) && user.get("id") instanceof String id && !id.isBlank()) {
-                    return id;
+                    return Optional.of(id);
                 }
             }
         }
-        throw new BusinessException("ERROR:202610240300", "User " + username + " does not exist in Keycloak");
+        return Optional.empty();
     }
 
     private Map<String, Object> userRepresentation(String username, String email, String password) {

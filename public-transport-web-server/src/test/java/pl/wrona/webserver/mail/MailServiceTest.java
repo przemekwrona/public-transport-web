@@ -74,7 +74,7 @@ class MailServiceTest {
                 "Temat",
                 "<img src=\"cid:logo\" alt=\"Następna Stacja\"/>",
                 true,
-                List.of(new MailMessage.InlineImage("logo", "mail/ns.png"))));
+                List.of(new MailMessage.InlineImage("logo", "mail/nastepna-stacja.png"))));
 
         message.saveChanges();
         MimeMultipart multipart = (MimeMultipart) message.getContent();

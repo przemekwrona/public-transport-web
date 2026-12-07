@@ -5,6 +5,9 @@ import {AgencyComponent} from "./agency/agency.component";
 import {StopsDbComponent} from "./agency/stops-db/stops-db.component";
 import {RouteListComponent} from "./agency/routes/route-list/route-list.component";
 import {SigninComponent} from "./auth/signin/signin.component";
+import {RegisterComponent} from "./auth/register/register.component";
+import {RegisterConfirmComponent} from "./auth/register/register-confirm.component";
+import {RegisterPasswordComponent} from "./auth/register/register-password.component";
 import {CreateRouteComponent} from "./agency/routes/create-route/create-route.component";
 import {RoutesResolver} from "./agency/routes/routes.resolver";
 import {TripListComponent} from "./agency/trips/trip-list/trip-list.component";
@@ -59,6 +62,9 @@ export const routes: Routes = [
 
     {path: 'company', component: LandingComponent},
     {path: 'signin', component: SigninComponent},
+    {path: 'register/confirm', component: RegisterConfirmComponent},
+    {path: 'register/password', component: RegisterPasswordComponent},
+    {path: 'register', component: RegisterComponent},
     {path: 'planner', component: TransportComponent},
     {
         path: '',
