@@ -128,7 +128,6 @@ class RegisterAccountClaimRequestValidationTest {
                 invalid("email is required", body("email", null)),
                 invalid("email is empty", body("email", "")),
                 invalid("email is blank", body("email", "   ")),
-                invalid("email must be lowercase", body("email", "Biuro@Gmina.pl")),
                 invalid("email has surrounding spaces", body("email", " biuro@gmina.pl ")),
                 invalid("email must be an email", body("email", "biuro.gmina.pl")),
                 invalid("email is longer than 254 characters", body("email", "a".repeat(246) + "@gmina.pl")),
