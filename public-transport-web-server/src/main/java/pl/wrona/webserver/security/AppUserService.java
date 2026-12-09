@@ -5,44 +5,47 @@ import org.igeolab.iot.pt.server.api.model.ChangePasswordRequest;
 import org.igeolab.iot.pt.server.api.model.LoginAppUserRequest;
 import org.igeolab.iot.pt.server.api.model.LoginAppUserResponse;
 import org.igeolab.iot.pt.server.api.model.Status;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import pl.wrona.webserver.exception.BusinessException;
-import pl.wrona.webserver.security.keycloak.KeycloakLoginClient;
-import pl.wrona.webserver.security.keycloak.KeycloakUserProvisioner;
+
+import java.time.LocalDateTime;
+import java.util.regex.Pattern;
 
 @Service
 @AllArgsConstructor
 public class AppUserService {
 
-    private final KeycloakLoginClient keycloakLoginClient;
-    private final JwtDecoder jwtDecoder;
-    private final KeycloakUserProvisioner keycloakUserProvisioner;
+    private static final Pattern PASSWORD = Pattern.compile("^(?=.*[A-Za-z])(?=.*\\d).{8,72}$");
+
+    private final AppUserRepository appUserRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final AuthTokenService authTokenService;
     private final LoginAuditService loginAuditService;
 
     public LoginAppUserResponse login(LoginAppUserRequest loginAppUserRequest) {
         String username = loginAppUserRequest.getUsername();
-        String accessToken;
-        AgencyTokenPrincipal principal;
+        AuthTokenService.IssuedToken issued;
         try {
-            accessToken = keycloakLoginClient.login(username, loginAppUserRequest.getPassword());
-            principal = AgencyTokenPrincipal.from(jwtDecoder.decode(accessToken));
+            issued = authTokenService.issue(username, loginAppUserRequest.getPassword());
         } catch (RuntimeException exception) {
             loginAuditService.record(username, "NONE", false, true, false);
             throw exception;
         }
+        AgencyTokenPrincipal principal = issued.principal();
         String agencyCode = principal.primaryAgencyCode().orElse("NONE");
         loginAuditService.record(username, agencyCode, true, true, false);
 
         return new LoginAppUserResponse()
-                .token(accessToken)
+                .token(issued.token())
                 .roles(principal.roles())
-                .instance(principal.primaryAgencyCode().orElse("NONE"));
+                .instance(agencyCode);
     }
 
+    @Transactional
     public Status changePassword(ChangePasswordRequest request) {
         String currentPassword = request.getCurrentPassword();
         String newPassword = request.getNewPassword();
@@ -50,15 +53,20 @@ public class AppUserService {
             throw new BusinessException("ERROR:202611060002", "Password is required");
         }
         String username = currentUsername();
-        try {
-            keycloakLoginClient.login(username, currentPassword);
-        } catch (BadCredentialsException exception) {
+        AppUser user = appUserRepository.findByUsername(username)
+                .orElseThrow(() -> new BusinessException("ERROR:202611060005", "Signed-in user is missing"));
+        if (user.getPassword() == null || !passwordEncoder.matches(currentPassword, user.getPassword())) {
             throw new BusinessException("ERROR:202611060001", "Current password is invalid");
         }
         if (currentPassword.equals(newPassword)) {
             throw new BusinessException("ERROR:202611060003", "New password must differ from the current password");
         }
-        keycloakUserProvisioner.changePassword(username, newPassword);
+        if (!PASSWORD.matcher(newPassword).matches()) {
+            throw new BusinessException("ERROR:202611060004", "New password was rejected");
+        }
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setUpdatedAt(LocalDateTime.now());
+        appUserRepository.save(user);
         return new Status().status(Status.StatusEnum.SUCCESS);
     }
 

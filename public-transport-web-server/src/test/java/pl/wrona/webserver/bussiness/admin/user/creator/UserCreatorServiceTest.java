@@ -7,7 +7,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import pl.wrona.webserver.security.AppUser;
 import pl.wrona.webserver.security.AppUserRepository;
-import pl.wrona.webserver.security.keycloak.KeycloakUserProvisioner;
 
 import java.util.Set;
 
@@ -22,13 +21,12 @@ class UserCreatorServiceTest {
     private final PasswordEncoder encoder = mock(PasswordEncoder.class);
     private final AppUserRepository appUserRepository = mock(AppUserRepository.class);
     private final UserCreatorAppRolesRepository rolesRepository = mock(UserCreatorAppRolesRepository.class);
-    private final KeycloakUserProvisioner keycloakUserProvisioner = mock(KeycloakUserProvisioner.class);
     private final ApplicationEventPublisher eventPublisher = mock(ApplicationEventPublisher.class);
     private final UserCreatorService userCreatorService = new UserCreatorService(
-            encoder, appUserRepository, rolesRepository, keycloakUserProvisioner, eventPublisher);
+            encoder, appUserRepository, rolesRepository, eventPublisher);
 
     @Test
-    void storesTheAccountAndCreatesItInKeycloak() {
+    void storesTheAccountWithAPasswordHash() {
         when(encoder.encode("welcome1")).thenReturn("hash");
         when(rolesRepository.findAllByRoleIsIn(Set.of("AGENCY_OWNER"))).thenReturn(Set.of());
         when(appUserRepository.save(any(AppUser.class)))
@@ -40,7 +38,8 @@ class UserCreatorServiceTest {
                 .password("welcome1"));
 
         assertThat(response.getUsername()).isEqualTo("jan");
-        verify(keycloakUserProvisioner).createUser("jan", "jan@example.com", "welcome1");
+        verify(appUserRepository).save(org.mockito.ArgumentMatchers.argThat(user ->
+                "jan".equals(user.getUsername()) && "hash".equals(user.getPassword())));
         verify(eventPublisher).publishEvent(new UserCreatedEvent("jan", "jan@example.com"));
     }
 

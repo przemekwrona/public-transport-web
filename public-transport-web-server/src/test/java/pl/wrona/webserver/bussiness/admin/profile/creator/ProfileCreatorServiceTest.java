@@ -7,7 +7,6 @@ import pl.wrona.webserver.client.geoapify.GeoapifyService;
 import pl.wrona.webserver.client.geoapify.geocode.Feature;
 import pl.wrona.webserver.core.agency.AgencyEntity;
 import pl.wrona.webserver.security.AppUser;
-import pl.wrona.webserver.security.keycloak.KeycloakAgencyProvisioner;
 
 import java.util.Set;
 
@@ -23,12 +22,11 @@ class ProfileCreatorServiceTest {
     private final ProfileCreatorAgencyRepository agencies = mock(ProfileCreatorAgencyRepository.class);
     private final ProfileCreatorAppRolesRepository roles = mock(ProfileCreatorAppRolesRepository.class);
     private final GeoapifyService geoapifyService = mock(GeoapifyService.class);
-    private final KeycloakAgencyProvisioner keycloakAgencyProvisioner = mock(KeycloakAgencyProvisioner.class);
     private final ProfileCreatorService profileCreatorService = new ProfileCreatorService(
-            users, agencies, roles, geoapifyService, keycloakAgencyProvisioner);
+            users, agencies, roles, geoapifyService);
 
     @Test
-    void createsTheAgencyGroupInKeycloak() {
+    void storesTheAgencyForTheOwnerAndSuperUsers() {
         AppUser owner = new AppUser();
         owner.setUsername("jan");
         AppUser superUser = new AppUser();
@@ -51,7 +49,11 @@ class ProfileCreatorServiceTest {
                 .postalCity("Warszawa"));
 
         assertThat(status.getStatus()).isEqualTo(Status.StatusEnum.CREATED);
-        verify(keycloakAgencyProvisioner).createAgency("NS", "jan", Set.of("pwrona"));
+        verify(agencies).save(org.mockito.ArgumentMatchers.argThat(agency ->
+                "NS".equals(agency.getAgencyCode())
+                        && agency.getAppUser() == owner
+                        && agency.getUsers().stream().map(AppUser::getUsername).collect(java.util.stream.Collectors.toSet())
+                        .equals(Set.of("jan", "pwrona"))));
     }
 
 }

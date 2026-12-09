@@ -16,7 +16,7 @@ import java.util.TreeSet;
 import java.util.regex.Pattern;
 
 /**
- * Roles and agencies taken from the Keycloak {@code groups} claim.
+ * Roles and agencies taken from the token {@code groups} claim.
  * A group path is {@code /agencies/{agencyCode}/{role}}.
  */
 public final class AgencyTokenPrincipal {
@@ -37,10 +37,14 @@ public final class AgencyTokenPrincipal {
         if (username == null || username.isBlank()) {
             username = jwt.getSubject();
         }
+        return from(username, groupClaims(jwt));
+    }
+
+    public static AgencyTokenPrincipal from(String username, List<String> groups) {
         if (username == null || username.isBlank()) {
             throw new BadCredentialsException("Token has no username");
         }
-        return new AgencyTokenPrincipal(username, parseGroups(groupClaims(jwt)));
+        return new AgencyTokenPrincipal(username, parseGroups(groups == null ? List.of() : groups));
     }
 
     public String username() {
