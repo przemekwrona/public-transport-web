@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-register-claim-agency-registered
+      author: pwrona
+      changes:
+        - addColumn:
+            tableName: app_user_register_claim
+            columns:
+              - column:
+                  name: agency_registered
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropColumn:
+            tableName: app_user_register_claim
+            columnName: agency_registered

@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: rename-register-account-claim
+      author: pwrona
+      changes:
+        - renameTable:
+            oldTableName: register_account_claim
+            newTableName: app_user_register_claim
+        - renameSequence:
+            oldSequenceName: register_account_claim_id_seq
+            newSequenceName: app_user_register_claim_id_seq
+        - renameColumn:
+            tableName: app_user_register_claim
+            oldColumnName: register_account_claim_id
+            newColumnName: app_user_register_claim_id
+        - sql:
+            sql: ALTER TABLE app_user_register_claim RENAME CONSTRAINT pk_register_account_claim TO pk_app_user_register_claim
+      rollback:
+        - sql:
+            sql: ALTER TABLE app_user_register_claim RENAME CONSTRAINT pk_app_user_register_claim TO pk_register_account_claim
+        - renameColumn:
+            tableName: app_user_register_claim
+            oldColumnName: app_user_register_claim_id
+            newColumnName: register_account_claim_id
+        - renameSequence:
+            oldSequenceName: app_user_register_claim_id_seq
+            newSequenceName: register_account_claim_id_seq
+        - renameTable:
+            oldTableName: app_user_register_claim
+            newTableName: register_account_claim
