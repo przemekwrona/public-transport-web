@@ -2,6 +2,7 @@ package pl.wrona.webserver.bussiness.registration.creator;
 
 import org.igeolab.iot.pt.server.api.model.RegisterAccountClaimRequest;
 import org.igeolab.iot.pt.server.api.model.Status;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.ApplicationEventPublisher;
 import pl.wrona.webserver.config.DateTimeProvider;
@@ -38,6 +39,12 @@ class RegisterAccountClaimCreatorServiceTest {
     private final DateTimeProvider dateTimeProvider = mock(DateTimeProvider.class);
     private final RegisterAccountClaimCreatorService service = new RegisterAccountClaimCreatorService(
             appUserRepository, claimRepository, tokenGenerator, events, dateTimeProvider);
+
+    @BeforeEach
+    void clock() {
+        when(dateTimeProvider.now()).thenReturn(CREATED_AT);
+        when(dateTimeProvider.toInstant(CREATED_AT.plus(ConfirmationTokenGenerator.TTL))).thenReturn(EXPIRES_AT);
+    }
 
     @Test
     void storesTheClaimAndAsksForConfirmation() {

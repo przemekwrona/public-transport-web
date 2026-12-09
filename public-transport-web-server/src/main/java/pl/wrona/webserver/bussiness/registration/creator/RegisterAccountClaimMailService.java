@@ -18,7 +18,7 @@ import java.util.Locale;
 public class RegisterAccountClaimMailService {
 
     static final String SUBJECT = "Witamy w Następna Stacja";
-    private static final String TEMPLATE = "mail/message";
+    private static final String TEMPLATE = "mail/welcome";
 
     private final SpringTemplateEngine templateEngine;
     private final MailService mailService;
