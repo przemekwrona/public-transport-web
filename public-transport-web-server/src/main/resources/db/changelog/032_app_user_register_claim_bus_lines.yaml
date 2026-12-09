@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: app-user-register-claim-bus-lines
+      author: pwrona
+      changes:
+        - addColumn:
+            tableName: app_user_register_claim
+            columns:
+              - column:
+                  name: bus_line_count
+                  type: integer
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+        - dropDefaultValue:
+            tableName: app_user_register_claim
+            columnName: bus_line_count
+        - dropColumn:
+            tableName: app_user_register_claim
+            columnName: password
+      rollback:
+        - addColumn:
+            tableName: app_user_register_claim
+            columns:
+              - column:
+                  name: password
+                  type: varchar(60)
+                  constraints:
+                    nullable: true
+        - dropColumn:
+            tableName: app_user_register_claim
+            columnName: bus_line_count

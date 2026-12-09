@@ -36,6 +36,27 @@ class KeycloakLoginClientTest {
     }
 
     @Test
+    void logsInThroughTheIssuerWhenTheCertificateUrlUsesTheAdminPort() {
+        RestClient.Builder builder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
+        server.expect(requestTo("http://10.114.16.5/realms/public-transport/protocol/openid-connect/token"))
+                .andExpect(method(POST))
+                .andRespond(withSuccess("{\"access_token\":\"keycloak-token\"}", MediaType.APPLICATION_JSON));
+
+        OAuth2ResourceServerProperties resourceServer = new OAuth2ResourceServerProperties();
+        resourceServer.getJwt().setIssuerUri("http://10.114.16.5/realms/public-transport");
+        resourceServer.getJwt().setJwkSetUri("https://10.114.16.5:8443/realms/public-transport/protocol/openid-connect/certs");
+        KeycloakLoginClient loginClient = new KeycloakLoginClient(builder.build(), new KeycloakProperties(
+                "public-transport-web",
+                "public-transport-web-secret",
+                "public-transport-provisioning",
+                "public-transport-provisioning-secret"), resourceServer);
+
+        assertThat(loginClient.login("pwrona", "welcome1")).isEqualTo("keycloak-token");
+        server.verify();
+    }
+
+    @Test
     void rejectsInvalidCredentials() {
         RestClient.Builder builder = RestClient.builder();
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
