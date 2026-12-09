@@ -25,6 +25,7 @@ class KeycloakAdminApi {
     static final ParameterizedTypeReference<List<Map<String, Object>>> LIST = new ParameterizedTypeReference<>() {
     };
 
+    private static final String CERTS_SUFFIX = "/protocol/openid-connect/certs";
     private static final String TOKEN_SUFFIX = "/protocol/openid-connect/token";
     private static final String REALMS_MARKER = "/realms/";
 
@@ -115,7 +116,11 @@ class KeycloakAdminApi {
     }
 
     private String realmBase() {
-        return KeycloakRealmAddress.realmBase(jwt.getIssuerUri(), jwt.getJwkSetUri());
+        String jwkSetUri = jwt.getJwkSetUri();
+        if (jwkSetUri == null || !jwkSetUri.endsWith(CERTS_SUFFIX)) {
+            throw new IllegalStateException("spring.security.oauth2.resourceserver.jwt.jwk-set-uri must end with " + CERTS_SUFFIX);
+        }
+        return jwkSetUri.substring(0, jwkSetUri.length() - CERTS_SUFFIX.length());
     }
 
 }
