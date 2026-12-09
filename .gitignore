@@ -5,6 +5,7 @@ logs
 *.zip
 node_modules
 target
+application-dev.properties
 
 Polska_SHP
 themeforest-5mjUoTsR-metronic-responsive-admin-dashboard-template.env
