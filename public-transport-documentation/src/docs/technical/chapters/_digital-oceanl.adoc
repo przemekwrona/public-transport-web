@@ -1,5 +1,7 @@
 # DigitalOcean: VPN i Keycloak
 
+Aplikacja nie loguje już przez Keycloak. Hasło jest hashem BCrypt w kolumnie `password` tabeli `app_user`, a serwer sam podpisuje token JWT. Poniższy opis dropletu Keycloak dotyczy dawnego wdrożenia.
+
 Oba serwery to droplet z Marketplace. Stoją w VPC `10.114.16.0/24`.
 
 | Rola | Źródło | Adres w VPC | Adres publiczny |

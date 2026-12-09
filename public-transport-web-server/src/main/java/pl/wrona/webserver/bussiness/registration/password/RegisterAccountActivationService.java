@@ -20,8 +20,6 @@ import pl.wrona.webserver.security.AppUser;
 import pl.wrona.webserver.security.AppUserRepository;
 import pl.wrona.webserver.security.RegisterAccountClaimEntity;
 import pl.wrona.webserver.security.RegisterAccountClaimRepository;
-import pl.wrona.webserver.security.keycloak.KeycloakAgencyProvisioner;
-import pl.wrona.webserver.security.keycloak.KeycloakUserProvisioner;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -30,7 +28,6 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -57,8 +54,6 @@ public class RegisterAccountActivationService {
     private final ProfileCreatorAppRolesRepository profileCreatorAppRolesRepository;
     private final ProfileCreatorAppUserRepository profileCreatorAppUserRepository;
     private final PasswordEncoder passwordEncoder;
-    private final KeycloakUserProvisioner keycloakUserProvisioner;
-    private final KeycloakAgencyProvisioner keycloakAgencyProvisioner;
     private final ApplicationEventPublisher eventPublisher;
     private final Clock clock;
 
@@ -124,11 +119,6 @@ public class RegisterAccountActivationService {
         agency.setUpdatedAt(now);
         agencyRepository.save(agency);
 
-        keycloakUserProvisioner.ensureUser(savedOwner.getUsername(), savedOwner.getEmail(), password);
-        keycloakAgencyProvisioner.createAgency(
-                agencyCode,
-                savedOwner.getUsername(),
-                superUsers.stream().map(AppUser::getUsername).collect(Collectors.toSet()));
         claim.setAgencyRegistered(true);
         registerAccountClaimRepository.save(claim);
         eventPublisher.publishEvent(new UserCreatedEvent(savedOwner.getUsername(), savedOwner.getEmail()));

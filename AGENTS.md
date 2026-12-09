@@ -8,7 +8,7 @@ Monorepo for public-transport timetable planning. An agent working inside a modu
 - `public-transport-web-server` — Spring Boot 3.2, Java 17, PostgreSQL. Context: `public-transport-web-server/AGENTS.md`.
 - `public-transport-documentation` — AsciiDoc user and technical manuals. Context: `public-transport-documentation/AGENTS.md`.
 - `public-transport-web-e2e` — WebdriverIO. Keep e2e tests separate from an API change until the contract is in place.
-- `keycloak` — realm `public-transport`. The server is a JWT resource server.
+- Authentication is a JWT signed by the server. The password hash lives in `app_user.password`.
 - `docs/trip-profile-model.md` — trip model: route, variant, time profile.
 
 ## API contract

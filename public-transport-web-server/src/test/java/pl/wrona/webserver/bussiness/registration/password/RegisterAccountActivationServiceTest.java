@@ -16,8 +16,6 @@ import pl.wrona.webserver.security.AppUser;
 import pl.wrona.webserver.security.AppUserRepository;
 import pl.wrona.webserver.security.RegisterAccountClaimEntity;
 import pl.wrona.webserver.security.RegisterAccountClaimRepository;
-import pl.wrona.webserver.security.keycloak.KeycloakAgencyProvisioner;
-import pl.wrona.webserver.security.keycloak.KeycloakUserProvisioner;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -29,8 +27,6 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -53,12 +49,10 @@ class RegisterAccountActivationServiceTest {
     private final ProfileCreatorAppRolesRepository superRoles = mock(ProfileCreatorAppRolesRepository.class);
     private final ProfileCreatorAppUserRepository superUsers = mock(ProfileCreatorAppUserRepository.class);
     private final PasswordEncoder passwordEncoder = mock(PasswordEncoder.class);
-    private final KeycloakUserProvisioner keycloakUsers = mock(KeycloakUserProvisioner.class);
-    private final KeycloakAgencyProvisioner keycloakAgencies = mock(KeycloakAgencyProvisioner.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final RegisterAccountActivationService service = new RegisterAccountActivationService(
             tokens, claims, users, agencies, ownerRoles, superRoles, superUsers,
-            passwordEncoder, keycloakUsers, keycloakAgencies, events, CLOCK);
+            passwordEncoder, events, CLOCK);
 
     @Test
     void exchangesTheEmailTokenForAPasswordToken() {
@@ -98,9 +92,6 @@ class RegisterAccountActivationServiceTest {
                         && agency.getPhoneDialCode().equals("+48")
                         && agency.getAgencyPhone().equals("123456789")
                         && agency.getAppUser().getUsername().equals("biuro@gmina.pl")));
-        org.mockito.InOrder keycloak = inOrder(keycloakUsers, keycloakAgencies);
-        keycloak.verify(keycloakUsers).ensureUser("biuro@gmina.pl", "biuro@gmina.pl", "Haslo1234");
-        keycloak.verify(keycloakAgencies).createAgency(eq("PL1234567890"), eq("biuro@gmina.pl"), eq(Set.of()));
         verify(claims).save(claim);
         assertThat(claim.isAgencyRegistered()).isTrue();
         verify(events).publishEvent(new UserCreatedEvent("biuro@gmina.pl", "biuro@gmina.pl"));

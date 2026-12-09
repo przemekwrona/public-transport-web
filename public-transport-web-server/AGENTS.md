@@ -41,7 +41,7 @@ public class TripController implements TripApi {
 Roles: `SUPER_USER`, `AGENCY_OWNER`, `AGENCY_ADMIN`, `PLANNER`, `BRIGADIER`, `DISPATCHER`, `DRIVER`. The first method argument is usually the agency code.
 
 - `core` — JPA entities (`@Entity` in `core.agency` and `core`), repositories, mappers (`core.mapper`). Lombok: `@Data`, `@Builder`, `@NoArgsConstructor`, `@AllArgsConstructor`.
-- `security` — Keycloak JWT, `PreAgencyAuthorize`, agency principal.
+- `security` — local JWT, `PreAgencyAuthorize`, agency principal. Passwords are BCrypt hashes in `app_user.password`.
 - Domain error: `BusinessException(exceptionCode, message)`. `GlobalExceptionHandler` returns `ErrorResponse` and HTTP 400.
 
 ## Contract and database

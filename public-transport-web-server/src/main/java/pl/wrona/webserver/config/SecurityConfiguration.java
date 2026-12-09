@@ -18,8 +18,8 @@ import org.springframework.security.oauth2.server.resource.web.DefaultBearerToke
 import org.springframework.security.web.SecurityFilterChain;
 
 import jakarta.servlet.http.HttpServletRequest;
+import pl.wrona.webserver.security.AgencyJwtAuthenticationConverter;
 import pl.wrona.webserver.security.AppUserDetailsService;
-import pl.wrona.webserver.security.keycloak.KeycloakJwtAuthenticationConverter;
 
 import static org.springframework.security.config.http.SessionCreationPolicy.STATELESS;
 
@@ -31,7 +31,7 @@ public class SecurityConfiguration {
 
     private final AppUserDetailsService appUserDetailsService;
     private final AuthTokenEntryPoint authTokenEntryPoint;
-    private final KeycloakJwtAuthenticationConverter keycloakJwtAuthenticationConverter;
+    private final AgencyJwtAuthenticationConverter agencyJwtAuthenticationConverter;
 
     private static final String[] WHITE_LIST_URL = {
             "/",
@@ -85,7 +85,7 @@ public class SecurityConfiguration {
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .bearerTokenResolver(bearerTokenResolver())
                         .authenticationEntryPoint(authTokenEntryPoint)
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(keycloakJwtAuthenticationConverter))
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(agencyJwtAuthenticationConverter))
                 );
 
         return http.build();
