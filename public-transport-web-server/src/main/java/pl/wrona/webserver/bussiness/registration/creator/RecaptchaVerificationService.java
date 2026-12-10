@@ -24,10 +24,7 @@ public class RecaptchaVerificationService {
 
     static final String CAPTCHA_INVALID = "ERROR:202612092333";
 
-    @Value("${recaptcha.secret}")
     private final String secret;
-
-    @Value("${recaptcha.verify-url}")
     private final RestClient restClient;
 
     @Autowired
