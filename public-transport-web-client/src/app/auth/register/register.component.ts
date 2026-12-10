@@ -1,15 +1,17 @@
-import {ChangeDetectionStrategy, Component, DestroyRef} from '@angular/core';
+import {ChangeDetectionStrategy, Component, DestroyRef, ViewChild} from '@angular/core';
 import {HttpErrorResponse} from '@angular/common/http';
 import {NgTemplateOutlet} from '@angular/common';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import {RouterLink} from '@angular/router';
 import {TranslocoPipe, TranslocoService} from '@jsverse/transloco';
+import {RECAPTCHA_LOADER_OPTIONS, RecaptchaComponent, RecaptchaFormsModule, RecaptchaLoaderService, RecaptchaModule} from 'ng-recaptcha-2';
 import {ButtonDirective} from 'primeng/button';
 import {Fluid} from 'primeng/fluid';
 import {InputText} from 'primeng/inputtext';
 import {Message} from 'primeng/message';
 import {Select} from 'primeng/select';
+import {environment} from '../../../environments/environment';
 import {ErrorResponse, RegisterAccountClaimRequest, RegistrationService} from '../../generated/public-transport-api';
 import {NotificationService} from '../../shared/notification.service';
 import {AuthBrandComponent} from '../auth-brand.component';
@@ -30,12 +32,27 @@ const CONFIRMATION_SECONDS = 10 * 60;
         Fluid,
         InputText,
         Message,
-        Select
+        Select,
+        RecaptchaModule,
+        RecaptchaFormsModule
     ],
     templateUrl: './register.component.html',
     styleUrl: './register.component.scss',
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: true
+    standalone: true,
+    providers: [
+        {
+            provide: RECAPTCHA_LOADER_OPTIONS,
+            useFactory: (transloco: TranslocoService) => ({
+                onBeforeLoad(url: URL) {
+                    url.searchParams.set('hl', transloco.getActiveLang() === 'en' ? 'en' : 'pl');
+                    return {url};
+                }
+            }),
+            deps: [TranslocoService]
+        },
+        RecaptchaLoaderService
+    ]
 })
 export class RegisterComponent {
 
@@ -43,9 +60,12 @@ export class RegisterComponent {
     public submitted = false;
     public registered = false;
     public confirmationSeconds = CONFIRMATION_SECONDS;
+    public readonly siteKey = environment.recaptchaSiteKey;
     public readonly countries = [{code: 'pl', label: 'PL'}];
     public readonly dialCodes = [{code: '+48', label: '+48'}];
     public readonly form;
+    @ViewChild('captcha')
+    private captcha?: RecaptchaComponent;
     private confirmationEndsAt = 0;
     private confirmationTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -64,7 +84,8 @@ export class RegisterComponent {
             phoneDialCode: ['+48', Validators.required],
             phone: ['', [requiredText(), Validators.pattern(/^[0-9]{6,15}$/)]],
             busLineCount: [null, [Validators.required, Validators.min(0), Validators.max(9999), Validators.pattern(/^\d+$/)]],
-            website: ['']
+            website: [''],
+            captcha: [null as string | null, Validators.required]
         });
         this.form.controls.countryCode.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
             this.form.controls.taxNumber.updateValueAndValidity();
@@ -82,7 +103,10 @@ export class RegisterComponent {
         this.submitted = true;
         this.form.markAllAsTouched();
         if (this.form.invalid) {
-            this.notificationService.showError(this.transloco.translate('register.invalid'));
+            const message = this.captchaMissing() && this.detailsValid()
+                ? 'register.captcha.required'
+                : 'register.invalid';
+            this.notificationService.showError(this.transloco.translate(message));
             return;
         }
         if (this.saving) {
@@ -95,7 +119,9 @@ export class RegisterComponent {
             email: this.form.controls.email.value?.trim().toLowerCase() ?? '',
             phoneDialCode: this.dialCode(this.form.controls.phoneDialCode.value),
             phone: (this.form.controls.phone.value ?? '').replace(/\s+/g, ''),
-            busLineCount: Number(this.form.controls.busLineCount.value)
+            busLineCount: Number(this.form.controls.busLineCount.value),
+            website: this.form.controls.website.value ?? '',
+            captchaToken: this.form.controls.captcha.value ?? ''
         };
         this.saving = true;
         this.registrationService.registerAccount(request).subscribe({
@@ -106,6 +132,7 @@ export class RegisterComponent {
             },
             error: (response: HttpErrorResponse) => {
                 this.saving = false;
+                this.resetCaptcha();
                 this.notificationService.showError(this.registrationError(response));
             }
         });
@@ -129,6 +156,10 @@ export class RegisterComponent {
             clearInterval(this.confirmationTimer);
             this.confirmationTimer = null;
         }
+    }
+
+    public captchaMissing(): boolean {
+        return this.submitted && this.form.controls.captcha.invalid;
     }
 
     public invalid(controlName: 'entityName' | 'countryCode' | 'taxNumber' | 'email' | 'phoneDialCode' | 'phone' | 'busLineCount'): boolean {
@@ -156,6 +187,24 @@ export class RegisterComponent {
         if (payload?.errorCode === 'ERROR:202611221641' || payload?.errorCode === 'ERROR:202611221642') {
             return this.transloco.translate('register.pending');
         }
+        if (payload?.errorCode === 'ERROR:202612092333') {
+            return this.transloco.translate('register.captcha.failed');
+        }
         return this.transloco.translate('register.failed');
+    }
+
+    private detailsValid(): boolean {
+        return this.form.controls.entityName.valid
+            && this.form.controls.countryCode.valid
+            && this.form.controls.taxNumber.valid
+            && this.form.controls.email.valid
+            && this.form.controls.phoneDialCode.valid
+            && this.form.controls.phone.valid
+            && this.form.controls.busLineCount.valid;
+    }
+
+    private resetCaptcha(): void {
+        this.captcha?.reset();
+        this.form.controls.captcha.setValue(null);
     }
 }

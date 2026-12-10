@@ -38,9 +38,11 @@ public class RegisterAccountClaimCreatorService {
     private final ConfirmationTokenGenerator confirmationTokenGenerator;
     private final ApplicationEventPublisher eventPublisher;
     private final DateTimeProvider dateTimeProvider;
+    private final RecaptchaVerificationService recaptchaVerificationService;
 
     @Transactional
     public Status register(RegisterAccountClaimRequest request, String ipAddress) {
+        recaptchaVerificationService.verify(request.getCaptchaToken(), ipAddress);
         if (filled(request.getWebsite())) {
             log.warn("Rejected a registration from {} because the website field was filled", ipAddress);
             return new Status().status(Status.StatusEnum.CREATED);
