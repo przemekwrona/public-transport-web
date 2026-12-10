@@ -74,6 +74,7 @@ class RegisterAccountClaimRequestValidationTest {
         assertThat(request.getPhone()).isEqualTo("1".repeat(15));
         assertThat(request.getBusLineCount()).isEqualTo(9999);
         assertThat(request.getWebsite()).isEqualTo("w".repeat(255));
+        assertThat(request.getCaptchaToken()).isEqualTo("captcha-token");
     }
 
     @Test
@@ -143,7 +144,12 @@ class RegisterAccountClaimRequestValidationTest {
                 invalid("busLineCount is required", body("busLineCount", null)),
                 invalid("busLineCount is below 0", body("busLineCount", -1)),
                 invalid("busLineCount is above 9999", body("busLineCount", 10000)),
-                invalid("website is longer than 255 characters", body("website", "w".repeat(256))));
+                invalid("website is longer than 255 characters", body("website", "w".repeat(256))),
+                invalid("captchaToken is required", body("captchaToken", null)),
+                invalid("captchaToken is empty", body("captchaToken", "")),
+                invalid("captchaToken is blank", body("captchaToken", "   ")),
+                invalid("captchaToken contains a space", body("captchaToken", "captcha token")),
+                invalid("captchaToken is longer than 4096 characters", body("captchaToken", "a".repeat(4097))));
     }
 
     private RegisterAccountClaimRequest capturedRequest() {
@@ -171,6 +177,7 @@ class RegisterAccountClaimRequestValidationTest {
         body.put("phoneDialCode", "+48");
         body.put("phone", "123456789");
         body.put("busLineCount", 12);
+        body.put("captchaToken", "captcha-token");
         return body;
     }
 }

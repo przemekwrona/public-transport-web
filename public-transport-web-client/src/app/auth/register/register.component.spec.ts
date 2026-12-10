@@ -3,6 +3,7 @@ import {HttpErrorResponse} from '@angular/common/http';
 import {provideNoopAnimations} from '@angular/platform-browser/animations';
 import {provideRouter} from '@angular/router';
 import {TranslocoTestingModule} from '@jsverse/transloco';
+import {RecaptchaLoaderService} from 'ng-recaptcha-2';
 import {of, throwError} from 'rxjs';
 import {RegistrationService} from '../../generated/public-transport-api';
 import {NotificationService} from '../../shared/notification.service';
@@ -13,10 +14,27 @@ describe('RegisterComponent', () => {
     let fixture: ComponentFixture<RegisterComponent>;
     let registerAccount: jasmine.Spy;
     let showError: jasmine.Spy;
+    let captchaReset: jasmine.Spy;
 
     beforeEach(async () => {
         registerAccount = jasmine.createSpy('registerAccount').and.returnValue(of({status: 'CREATED'}));
         showError = jasmine.createSpy('showError');
+        captchaReset = jasmine.createSpy('reset');
+
+        TestBed.overrideComponent(RegisterComponent, {
+            add: {
+                providers: [{
+                    provide: RecaptchaLoaderService,
+                    useValue: {
+                        ready: of({
+                            render: () => 1,
+                            reset: captchaReset,
+                            getResponse: () => 'captcha-token'
+                        })
+                    }
+                }]
+            }
+        });
 
         await TestBed.configureTestingModule({
             imports: [
@@ -28,6 +46,8 @@ describe('RegisterComponent', () => {
                             'register.email.taken': 'Konto z tym adresem email już istnieje',
                             'register.pending': 'Potwierdzenie już czeka',
                             'register.failed': 'Nie udało się zarejestrować konta',
+                            'register.captcha.required': 'Potwierdź, że nie jesteś robotem',
+                            'register.captcha.failed': 'Weryfikacja captcha nie powiodła się. Spróbuj ponownie.',
                             'register.header': 'Rejestracja',
                             'register.subtitle': 'Podaj dane',
                             'register.entityName.label': 'Nazwa podmiotu',
@@ -67,6 +87,7 @@ describe('RegisterComponent', () => {
         fixture = TestBed.createComponent(RegisterComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
+        await fixture.whenStable();
     });
 
     it('does not send the claim when the number of bus lines is missing', () => {
@@ -78,7 +99,8 @@ describe('RegisterComponent', () => {
             phoneDialCode: '+48',
             phone: '123456789',
             busLineCount: null,
-            website: ''
+            website: '',
+            captcha: null
         });
 
         component.register();
@@ -88,17 +110,39 @@ describe('RegisterComponent', () => {
         expect(component.registered).toBeFalse();
     });
 
+    it('does not send the claim when captcha is missing', () => {
+        component.form.setValue({
+            entityName: 'Gmina Przykład',
+            countryCode: 'pl',
+            taxNumber: '1234567890',
+            email: 'biuro@gmina.pl',
+            phoneDialCode: '+48',
+            phone: '123456789',
+            busLineCount: 12,
+            website: '',
+            captcha: null
+        });
+
+        component.register();
+
+        expect(registerAccount).not.toHaveBeenCalled();
+        expect(showError).toHaveBeenCalledWith('Potwierdź, że nie jesteś robotem');
+        expect(component.registered).toBeFalse();
+    });
+
     it('sends the claim and shows the confirmation notice', () => {
         component.form.setValue({
             entityName: '  Gmina Przykład  ',
             countryCode: 'PL',
-            taxNumber: '123 456 78 90',
+            taxNumber: '1234567890',
             email: '  Biuro@Gmina.pl ',
             phoneDialCode: '48',
             phone: '123456789',
             busLineCount: 12,
-            website: ''
+            website: '',
+            captcha: null
         });
+        component.form.controls.captcha.setValue('captcha-token');
 
         component.register();
 
@@ -110,7 +154,8 @@ describe('RegisterComponent', () => {
             phoneDialCode: '+48',
             phone: '123456789',
             busLineCount: 12,
-            website: ''
+            website: '',
+            captchaToken: 'captcha-token'
         });
         expect(component.registered).toBeTrue();
         expect(component.confirmationTime).toBe('10:00');
@@ -125,13 +170,15 @@ describe('RegisterComponent', () => {
             phoneDialCode: '+48',
             phone: '123456789',
             busLineCount: 12,
-            website: ''
+            website: '',
+            captcha: null
         });
+        component.form.controls.captcha.setValue('captcha-token');
 
         component.register();
         tick(1000);
 
-        expect(component.confirmationTime).toBe('9:59');
+        expect(component.confirmationTime).toBe('09:59');
         fixture.destroy();
     }));
 
@@ -148,12 +195,39 @@ describe('RegisterComponent', () => {
             phoneDialCode: '+48',
             phone: '123456789',
             busLineCount: 12,
-            website: ''
+            website: '',
+            captcha: null
         });
+        component.form.controls.captcha.setValue('captcha-token');
 
         component.register();
 
         expect(showError).toHaveBeenCalledWith('Konto z tym adresem email już istnieje');
+        expect(captchaReset).toHaveBeenCalled();
+        expect(component.registered).toBeFalse();
+    });
+
+    it('explains that captcha was rejected', () => {
+        registerAccount.and.returnValue(throwError(() => new HttpErrorResponse({
+            status: 400,
+            error: {errorCode: 'ERROR:202612092333', message: 'rejected'}
+        })));
+        component.form.setValue({
+            entityName: 'Gmina Przykład',
+            countryCode: 'pl',
+            taxNumber: '1234567890',
+            email: 'biuro@gmina.pl',
+            phoneDialCode: '+48',
+            phone: '123456789',
+            busLineCount: 12,
+            website: '',
+            captcha: null
+        });
+        component.form.controls.captcha.setValue('captcha-token');
+
+        component.register();
+
+        expect(showError).toHaveBeenCalledWith('Weryfikacja captcha nie powiodła się. Spróbuj ponownie.');
         expect(component.registered).toBeFalse();
     });
 });

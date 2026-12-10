@@ -19,6 +19,7 @@ import java.time.ZoneOffset;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -37,8 +38,9 @@ class RegisterAccountClaimCreatorServiceTest {
     private final ConfirmationTokenGenerator tokenGenerator = mock(ConfirmationTokenGenerator.class);
     private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final DateTimeProvider dateTimeProvider = mock(DateTimeProvider.class);
+    private final RecaptchaVerificationService recaptcha = mock(RecaptchaVerificationService.class);
     private final RegisterAccountClaimCreatorService service = new RegisterAccountClaimCreatorService(
-            appUserRepository, claimRepository, tokenGenerator, events, dateTimeProvider);
+            appUserRepository, claimRepository, tokenGenerator, events, dateTimeProvider, recaptcha);
 
     @BeforeEach
     void clock() {
@@ -71,6 +73,20 @@ class RegisterAccountClaimCreatorServiceTest {
                         && claim.getIpAddress().equals(IP_ADDRESS)));
         verify(events).publishEvent(new RegisterAccountConfirmationRequestedEvent(
                 "biuro@gmina.pl", "Gmina Przykład", TOKEN, CREATED_AT.plus(ConfirmationTokenGenerator.TTL)));
+        verify(recaptcha).verify("captcha-token", IP_ADDRESS);
+    }
+
+    @Test
+    void rejectsAnInvalidCaptchaBeforeSavingTheClaim() {
+        doThrow(new BusinessException(RecaptchaVerificationService.CAPTCHA_INVALID, "Captcha was rejected"))
+                .when(recaptcha).verify("captcha-token", IP_ADDRESS);
+
+        assertThatThrownBy(() -> service.register(request(), IP_ADDRESS))
+                .isInstanceOf(BusinessException.class)
+                .extracting("exceptionCode")
+                .isEqualTo(RecaptchaVerificationService.CAPTCHA_INVALID);
+        verify(claimRepository, never()).save(any());
+        verify(events, never()).publishEvent(any());
     }
 
     @Test
@@ -145,6 +161,7 @@ class RegisterAccountClaimCreatorServiceTest {
                 .email("biuro@gmina.pl")
                 .phoneDialCode("+48")
                 .phone("123456789")
-                .busLineCount(12);
+                .busLineCount(12)
+                .captchaToken("captcha-token");
     }
 }
