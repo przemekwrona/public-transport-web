@@ -1482,6 +1482,7 @@ components:
         - phoneDialCode
         - phone
         - busLineCount
+        - captchaToken
       properties:
         entityName:
           type: string
@@ -1520,6 +1521,12 @@ components:
         website:
           type: string
           maxLength: 255
+        captchaToken:
+          type: string
+          minLength: 1
+          maxLength: 4096
+          pattern: '^\S+$'
+          description: Google reCAPTCHA v2 token from the registration form
 
     LoginAppUserResponse:
       type: object
