@@ -40,6 +40,9 @@ databaseChangeLog:
                   constraints:
                     nullable: false
               - column:
+                  name: period_in_months
+                  type: integer
+              - column:
                   name: start_at
                   type: timestamp
                   constraints:
@@ -82,8 +85,8 @@ databaseChangeLog:
       changes:
         - sql:
             sql: |
-              INSERT INTO license_plan (license_name, name, start_at, expired_at, max_routes, max_trips, max_calendars, max_brigades, price, currency_code)
-              VALUES ('Starter Plan', 'STARTER', TIMESTAMP '2026-01-01 00:00:00', TIMESTAMP '2099-12-31 23:59:59', 5, 4, 3, 5, 0.00, 'PLN');
+              INSERT INTO license_plan (license_name, name, start_at, expired_at, max_routes, max_trips, max_calendars, max_brigades, price, currency_code, period_in_months)
+              VALUES ('Starter Plan', 'STARTER', TIMESTAMP '2026-01-01 00:00:00', TIMESTAMP '2099-12-31 23:59:59', 5, 4, 3, 5, 0.00, 'PLN', 1);
       rollback:
         - sql:
             sql: DELETE FROM license_plan WHERE name = 'STARTER';
@@ -202,3 +205,22 @@ databaseChangeLog:
             tableName: license
         - dropSequence:
             sequenceName: license_id_seq
+
+  - changeSet:
+      id: add-agency-current-license
+      author: pwrona
+      changes:
+        - addColumn:
+            tableName: agency
+            columns:
+              - column:
+                  name: current_license
+                  type: integer
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_agency_current_license
+                    references: license(license_id)
+      rollback:
+        - dropColumn:
+            tableName: agency
+            columnName: current_license
