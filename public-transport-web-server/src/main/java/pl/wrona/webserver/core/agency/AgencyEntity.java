@@ -19,6 +19,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import pl.wrona.webserver.core.GoogleAgreementEntity;
 import pl.wrona.webserver.core.brigade.BrigadeEntity;
+import pl.wrona.webserver.core.license.LicenseEntity;
 import pl.wrona.webserver.core.calendar.CalendarSymbolEntity;
 import pl.wrona.webserver.core.timetable.TimetableGeneratorEntity;
 import pl.wrona.webserver.security.AppUser;
@@ -95,6 +96,10 @@ public class AgencyEntity {
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "agency_owner_id", referencedColumnName = "app_user_id")
     private AppUser appUser;
+
+    @OneToOne
+    @JoinColumn(name = "current_license")
+    private LicenseEntity currentLicense;
 
     @OneToMany(mappedBy = "agency", cascade = CascadeType.ALL)
     private Set<RouteEntity> routeEntities;

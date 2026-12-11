@@ -246,6 +246,26 @@ paths:
               schema:
                 $ref: '#/components/schemas/Status'
 
+  /agency/{agency}/license:
+    get:
+      tags:
+        - license
+      summary: Return the license assigned to the agency
+      operationId: getAgencyLicense
+      parameters:
+        - in: path
+          name: agency
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyLicenseResponse'
+
   /agency/{agency}/photo:
     get:
       tags:
@@ -1616,6 +1636,47 @@ components:
           type: string
         agencyAddress:
           $ref: '#/components/schemas/AgencyAddress'
+
+    LicensePlan:
+      type: string
+      enum:
+        - STARTER
+        - BASIC
+
+    AgencyLicense:
+      type: object
+      properties:
+        licenseCode:
+          type: string
+        planName:
+          type: string
+        plan:
+          $ref: '#/components/schemas/LicensePlan'
+        startAt:
+          type: string
+          format: date-time
+        expiredAt:
+          type: string
+          format: date-time
+        maxRoutes:
+          type: integer
+        maxTrips:
+          type: integer
+        maxCalendars:
+          type: integer
+        maxBrigades:
+          type: integer
+        price:
+          type: number
+          format: double
+        currencyCode:
+          type: string
+
+    AgencyLicenseResponse:
+      type: object
+      properties:
+        license:
+          $ref: '#/components/schemas/AgencyLicense'
 
     AgencyAdminDetail:
       type: object

@@ -44,6 +44,9 @@ public class LicensePlanEntity {
     @Column(name = "expired_at", nullable = false)
     private LocalDateTime expiredAt;
 
+    @Column(name = "period_in_months", nullable = false)
+    private int periodInMonths;
+
     @Column(name = "max_routes", nullable = false)
     private int maxRoutes;
 
