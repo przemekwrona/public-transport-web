@@ -47,35 +47,51 @@
         <p class="text-center text-sm text-gray-600 m-0">
             {{ 'agency.license.empty' | transloco }}
         </p>
-    } @else {
+    } @else if (visiblePlans.length > 0) {
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            @for (plan of plans; track plan.licensePlanId) {
-                <article class="flex flex-col bg-white border border-gray-200 rounded-2xl p-6">
-                    <h2 class="text-2xl font-semibold text-gray-900 m-0">
-                        {{ plan.licenseName }}
-                    </h2>
-                    <p class="text-3xl font-semibold text-gray-900 mt-6 mb-1">
-                        {{ plan.currencyCode }} {{ plan.price | number:'1.0-2' }}
-                    </p>
-                    <p class="text-sm text-gray-600 m-0">
-                        @if (free(plan)) {
-                            {{ 'agency.license.period.free' | transloco:{ count: plan.periodInMonths } }}
-                        } @else {
-                            {{ 'agency.license.period' | transloco:{ count: plan.periodInMonths } }}
-                        }
-                    </p>
-                    <ul class="list-none m-0 mt-6 pt-6 border-t border-gray-200 flex flex-col gap-3 p-0">
-                        @for (limit of limits(plan); track limit.key) {
-                            <li class="flex items-start gap-2 text-sm text-gray-800">
-                                <svg class="mt-0.5 shrink-0 text-gray-900" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-                                    <path fill="currentColor" d="M6.2 11.2 2.9 7.9l1.1-1.1 2.2 2.2 5-5 1.1 1.1z"/>
-                                </svg>
-                                <span>{{ limit.key | transloco:{ count: limit.count } }}</span>
-                            </li>
-                        }
-                    </ul>
-                </article>
+            @for (plan of visiblePlans; track plan.licensePlanId) {
+                @if (canAssign(plan)) {
+                    <button type="button"
+                            class="flex flex-col text-left bg-white border border-gray-200 rounded-2xl p-6 cursor-pointer hover:border-gray-900 disabled:opacity-60"
+                            [disabled]="assigning"
+                            (click)="assignStarter()">
+                        <ng-container *ngTemplateOutlet="planCard; context: { $implicit: plan }"/>
+                        <span class="mt-6 text-sm font-semibold text-gray-900">
+                            {{ 'agency.license.assign.starter' | transloco }}
+                        </span>
+                    </button>
+                } @else {
+                    <article class="flex flex-col bg-white border border-gray-200 rounded-2xl p-6">
+                        <ng-container *ngTemplateOutlet="planCard; context: { $implicit: plan }"/>
+                    </article>
+                }
             }
         </div>
     }
 </div>
+
+<ng-template #planCard let-plan>
+    <p class="text-2xl font-semibold text-gray-900 m-0">
+        {{ plan.licenseName }}
+    </p>
+    <p class="text-3xl font-semibold text-gray-900 mt-6 mb-1">
+        {{ plan.currencyCode }} {{ plan.price | number:'1.0-2' }}
+    </p>
+    <p class="text-sm text-gray-600 m-0">
+        @if (free(plan)) {
+            {{ 'agency.license.period.free' | transloco:{ count: plan.periodInMonths } }}
+        } @else {
+            {{ 'agency.license.period' | transloco:{ count: plan.periodInMonths } }}
+        }
+    </p>
+    <ul class="list-none m-0 mt-6 pt-6 border-t border-gray-200 flex flex-col gap-3 p-0">
+        @for (limit of limits(plan); track limit.key) {
+            <li class="flex items-start gap-2 text-sm text-gray-800">
+                <svg class="mt-0.5 shrink-0 text-gray-900" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                    <path fill="currentColor" d="M6.2 11.2 2.9 7.9l1.1-1.1 2.2 2.2 5-5 1.1 1.1z"/>
+                </svg>
+                <span>{{ limit.key | transloco:{ count: limit.count } }}</span>
+            </li>
+        }
+    </ul>
+</ng-template>
