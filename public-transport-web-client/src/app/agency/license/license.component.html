@@ -8,6 +8,41 @@
         </p>
     </div>
 
+    <section class="mb-8">
+        <h2 class="text-lg font-semibold text-gray-900 m-0 mb-4">
+            {{ 'agency.license.assigned.title' | transloco }}
+        </h2>
+        @if (assigned) {
+            <article class="flex flex-col bg-white border border-gray-900 rounded-2xl p-6 max-w-md">
+                <h3 class="text-2xl font-semibold text-gray-900 m-0">
+                    {{ assigned.planName }}
+                </h3>
+                <p class="text-3xl font-semibold text-gray-900 mt-6 mb-1">
+                    {{ assigned.currencyCode }} {{ assigned.price | number:'1.0-2' }}
+                </p>
+                @if (assigned.startAt && assigned.expiredAt) {
+                    <p class="text-sm text-gray-600 m-0">
+                        {{ 'agency.license.assigned.range' | transloco:{ start: (assigned.startAt | date:'yyyy-MM-dd'), end: (assigned.expiredAt | date:'yyyy-MM-dd') } }}
+                    </p>
+                }
+                <ul class="list-none m-0 mt-6 pt-6 border-t border-gray-200 flex flex-col gap-3 p-0">
+                    @for (limit of limits(assigned); track limit.key) {
+                        <li class="flex items-start gap-2 text-sm text-gray-800">
+                            <svg class="mt-0.5 shrink-0 text-gray-900" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                                <path fill="currentColor" d="M6.2 11.2 2.9 7.9l1.1-1.1 2.2 2.2 5-5 1.1 1.1z"/>
+                            </svg>
+                            <span>{{ limit.key | transloco:{ count: limit.count } }}</span>
+                        </li>
+                    }
+                </ul>
+            </article>
+        } @else {
+            <p class="text-sm text-gray-600 m-0">
+                {{ 'agency.license.assigned.empty' | transloco }}
+            </p>
+        }
+    </section>
+
     @if (plans.length === 0) {
         <p class="text-center text-sm text-gray-600 m-0">
             {{ 'agency.license.empty' | transloco }}

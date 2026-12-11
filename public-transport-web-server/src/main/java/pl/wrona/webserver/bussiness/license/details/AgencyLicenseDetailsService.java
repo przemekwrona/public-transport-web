@@ -35,8 +35,8 @@ public class AgencyLicenseDetailsService {
             PreAgencyAuthorize.Role.DISPATCHER,
             PreAgencyAuthorize.Role.DRIVER
     })
-    public AgencyLicenseResponse getAgencyLicense(String agency) {
-        AgencyEntity agencyEntity = agencyRepository.findByAgencyCodeEquals(agency);
+    public AgencyLicenseResponse getAgencyLicense(String instance) {
+        AgencyEntity agencyEntity = agencyRepository.findByAgencyCodeEquals(instance);
         return new AgencyLicenseResponse()
                 .license(select(licenseQueryRepository.findByAgency(agencyEntity), LocalDateTime.now())
                         .map(this::toLicense)
