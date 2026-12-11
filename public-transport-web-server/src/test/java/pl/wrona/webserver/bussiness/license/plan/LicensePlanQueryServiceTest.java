@@ -8,6 +8,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import pl.wrona.webserver.config.DateTimeProvider;
 import pl.wrona.webserver.core.license.LicensePlanEntity;
 import pl.wrona.webserver.core.license.LicensePlanName;
 import pl.wrona.webserver.core.license.LicensePlanQueryRepository;
@@ -24,6 +25,8 @@ class LicensePlanQueryServiceTest {
 
     @Mock
     private LicensePlanQueryRepository licensePlanQueryRepository;
+    @Mock
+    private DateTimeProvider dateTimeProvider;
 
     @InjectMocks
     private LicensePlanQueryService licensePlanQueryService;
@@ -34,9 +37,10 @@ class LicensePlanQueryServiceTest {
         LicensePlanEntity active = plan(2L, LocalDateTime.of(2026, 1, 1, 0, 0), LocalDateTime.of(2027, 1, 1, 0, 0));
         LicensePlanEntity notStarted = plan(3L, LocalDateTime.of(2027, 1, 1, 0, 0), LocalDateTime.of(2028, 1, 1, 0, 0));
         LicensePlanEntity expired = plan(1L, LocalDateTime.of(2020, 1, 1, 0, 0), LocalDateTime.of(2021, 1, 1, 0, 0));
+        when(dateTimeProvider.now()).thenReturn(now);
         when(licensePlanQueryRepository.findAll()).thenReturn(List.of(notStarted, expired, active));
 
-        LicensePlansResponse response = licensePlanQueryService.findActive(now);
+        LicensePlansResponse response = licensePlanQueryService.findActive();
 
         assertThat(response.getPlans()).extracting(LicensePlanDetails::getLicensePlanId).containsExactly(2L);
     }
@@ -57,9 +61,10 @@ class LicensePlanQueryServiceTest {
     void mapsTheActivePlan() {
         LocalDateTime now = LocalDateTime.of(2026, 6, 1, 8, 0);
         LicensePlanEntity active = plan(7L, LocalDateTime.of(2026, 1, 1, 0, 0), LocalDateTime.of(2099, 12, 31, 23, 59, 59));
+        when(dateTimeProvider.now()).thenReturn(now);
         when(licensePlanQueryRepository.findAll()).thenReturn(List.of(active));
 
-        LicensePlanDetails details = licensePlanQueryService.findActive(now).getPlans().get(0);
+        LicensePlanDetails details = licensePlanQueryService.findActive().getPlans().get(0);
 
         assertThat(details.getLicensePlanId()).isEqualTo(7L);
         assertThat(details.getLicenseName()).isEqualTo("Starter Plan");

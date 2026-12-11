@@ -265,6 +265,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AgencyLicenseResponse'
+    post:
+      tags:
+        - license
+      summary: Assign the Starter plan when the agency has no current license
+      operationId: assignStarterLicense
+      parameters:
+        - in: path
+          name: agency
+          required: true
+          schema:
+            type: string
+      responses:
+        201:
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgencyLicenseResponse'
 
   /licenses:
     get:
@@ -1656,6 +1674,8 @@ components:
       enum:
         - STARTER
         - BASIC
+        - PREMIUM
+        - ENTERPRISE
 
     AgencyLicense:
       type: object
