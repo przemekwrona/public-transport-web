@@ -118,3 +118,7 @@ databaseChangeLog:
   - include:
       file: 030_app_user_register_claim.yaml
       relativeToChangelogFile: true
+
+  - include:
+      file: 031_license_and_payment.yaml
+      relativeToChangelogFile: true
