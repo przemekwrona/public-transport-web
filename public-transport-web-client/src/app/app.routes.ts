@@ -56,6 +56,7 @@ import {AgencyStopListComponent} from "./agency/agency-stops/agency-stop-list.co
 import {agencyStopsResolver} from "./agency/agency-stops/agency-stops.resolver";
 import {AccountComponent} from "./agency/account/account.component";
 import {LoginEventsComponent} from "./agency/login-events/login-events.component";
+import {LicenseComponent} from "./agency/license/license.component";
 
 export const routes: Routes = [
     {path: '', redirectTo: 'company', pathMatch: 'full'},
@@ -74,6 +75,7 @@ export const routes: Routes = [
             {
                 path: 'agency', children: [
                     {path: 'account', component: AccountComponent, resolve: { }},
+                    {path: 'license', component: LicenseComponent, resolve: { }},
                     {path: 'profile', component: ProfileDetailsComponent, resolve: { agencyDetails: profileDetailsResolver }},
                     {path: 'stops', component: StopsDbComponent, resolve: { centerPoint: centerPointResolver }},
                     {path: 'stops/used', component: AgencyStopListComponent, resolve: { stops: agencyStopsResolver }},

@@ -70,6 +70,13 @@
                                     <span>Moja Firma</span>
                                 </a>
                             </p-sidebar-menu-item>
+                            <p-sidebar-menu-item>
+                                <a routerLink="/agency/license" pSidebarMenuButton
+                                   routerLinkActive [isActive]="licenceLink.isActive" #licenceLink="routerLinkActive">
+                                    <svg data-p-icon="user"></svg>
+                                    <span>Licencja</span>
+                                </a>
+                            </p-sidebar-menu-item>
                         </p-sidebar-menu>
                     </p-sidebar-group-content>
                 </p-sidebar-group>
