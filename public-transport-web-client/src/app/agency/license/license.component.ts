@@ -19,6 +19,7 @@ export class LicenseComponent implements OnInit {
     public plans: LicensePlanDetails[] = [];
     public assigned: AgencyLicense | null = null;
     public assigning = false;
+    public billing: 'monthly' | 'yearly' = 'monthly';
 
     constructor(
         private route: ActivatedRoute,
@@ -37,12 +38,15 @@ export class LicenseComponent implements OnInit {
         return this.assigned == null && plan.plan === 'STARTER';
     }
 
-    public assignStarter(): void {
-        if (this.assigned || this.assigning) {
+    public assignStarter(plan: LicensePlanDetails): void {
+        if (this.assigned || this.assigning || !plan.plan || plan.periodInMonths == null) {
             return;
         }
         this.assigning = true;
-        this.licenseService.assignStarterLicense(this.loginService.getInstance()).subscribe({
+        this.licenseService.assignStarterLicense(this.loginService.getInstance(), {
+            plan: plan.plan,
+            period: plan.periodInMonths
+        }).subscribe({
             next: (response: AgencyLicenseResponse) => {
                 this.assigning = false;
                 this.assigned = this.current(response.license);
@@ -72,8 +76,34 @@ export class LicenseComponent implements OnInit {
         return started && open ? license : null;
     }
 
-    public free(plan: {price?: number}): boolean {
-        return (plan.price ?? 0) === 0;
+    public free(plan: {priceMonthly?: number}): boolean {
+        return (plan.priceMonthly ?? 0) === 0;
+    }
+
+    public priceAmount(plan: {priceMonthly?: number; priceYearly?: number}): number {
+        if (this.free(plan) || this.billing === 'monthly') {
+            return plan.priceMonthly ?? 0;
+        }
+        return plan.priceYearly ?? 0;
+    }
+
+    public currencySuffix(code?: string): string {
+        return code === 'PLN' ? 'zł' : (code ?? '');
+    }
+
+    public get savings(): number | null {
+        const discount = Math.max(0, ...this.visiblePlans.map(plan => plan.discount ?? 0));
+        return discount > 0 ? discount : null;
+    }
+
+    public isCurrent(plan: LicensePlanDetails): boolean {
+        if (!this.assigned) {
+            return false;
+        }
+        if (this.assigned.plan && plan.plan) {
+            return this.assigned.plan === plan.plan;
+        }
+        return this.assigned.planName != null && this.assigned.planName === plan.licenseName;
     }
 
     public limits(plan: {maxRoutes?: number; maxTrips?: number; maxCalendars?: number; maxBrigades?: number}): {key: string; count: number | undefined}[] {

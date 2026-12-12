@@ -71,7 +71,9 @@ public class AgencyLicenseDetailsService {
                 .maxTrips(plan.getMaxTrips())
                 .maxCalendars(plan.getMaxCalendars())
                 .maxBrigades(plan.getMaxBrigades())
-                .price(plan.getPrice() == null ? null : plan.getPrice().doubleValue())
+                .priceMonthly(plan.getPriceMonthly() == null ? null : plan.getPriceMonthly().doubleValue())
+                .priceYearly(plan.getPriceYearly() == null ? null : plan.getPriceYearly().doubleValue())
+                .discount(plan.getDiscount())
                 .currencyCode(plan.getCurrencyCode());
     }
 }
