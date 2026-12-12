@@ -96,6 +96,21 @@ export class LicenseComponent implements OnInit {
         return discount > 0 ? discount : null;
     }
 
+    public planTitle(plan: {plan?: string; licenseName?: string; planName?: string}): string {
+        if (this.starter(plan)) {
+            return this.transloco.translate('agency.license.plan.starter');
+        }
+        return plan.licenseName || plan.planName || '';
+    }
+
+    public planTagline(plan: {plan?: string; licenseName?: string; planName?: string}): string | null {
+        return this.starter(plan) ? this.transloco.translate('agency.license.plan.starter.tagline') : null;
+    }
+
+    private starter(plan: {plan?: string; licenseName?: string; planName?: string}): boolean {
+        return plan.plan === 'STARTER' || plan.licenseName === 'Starter Plan' || plan.planName === 'Starter Plan';
+    }
+
     public isCurrent(plan: LicensePlanDetails): boolean {
         if (!this.assigned) {
             return false;
