@@ -80,6 +80,10 @@ describe('LicenseComponent', () => {
                             'agency.license.assigned.title': 'Twoja licencja',
                             'agency.license.assigned.empty': 'Nie masz obecnie żadnej przypisanej licencji.',
                             'agency.license.assigned.range': 'od {{start}} do {{end}}',
+                            'agency.license.assigned.days.today': 'Kończy się dzisiaj',
+                            'agency.license.assigned.days.one': 'Został {{count}} dzień do końca',
+                            'agency.license.assigned.days.few': 'Zostały {{count}} dni do końca',
+                            'agency.license.assigned.days.many': 'Zostało {{count}} dni do końca',
                             'agency.license.assign.starter': 'Wybierz Darmowy Plan',
                             'agency.license.plan.starter': 'Plan Startowy',
                             'agency.license.plan.starter.tagline': 'Dobry na sam początek',
@@ -161,6 +165,7 @@ describe('LicenseComponent', () => {
 
         expect(text).toContain('Twoja licencja');
         expect(text).toContain('od 2026-12-11 do 2027-06-11');
+        expect(text).toContain(fixture.componentInstance.daysLabel(assigned.expiredAt) ?? '');
         expect(text).toContain('Basic Plan');
         expect(text).not.toContain('Wybierz Darmowy Plan');
         expect(text).not.toContain('Nie masz obecnie żadnej przypisanej licencji.');

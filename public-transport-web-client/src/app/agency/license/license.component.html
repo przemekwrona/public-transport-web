@@ -14,9 +14,16 @@
         </h2>
         @if (assigned) {
             <article class="flex flex-col bg-slate-50 border border-slate-200 rounded-2xl p-6 max-w-md">
-                <span class="self-start rounded-full bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-1">
-                    {{ 'agency.license.current' | transloco }}
-                </span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="rounded-full bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-1">
+                        {{ 'agency.license.current' | transloco }}
+                    </span>
+                    @if (daysLabel(assigned.expiredAt); as days) {
+                        <span class="rounded-full bg-white border border-gray-200 text-gray-700 text-xs font-medium px-2.5 py-1">
+                            {{ days }}
+                        </span>
+                    }
+                </div>
                 <ng-container *ngTemplateOutlet="planHead; context: { $implicit: assigned }"/>
                 @if (assigned.startAt && assigned.expiredAt) {
                     <p class="text-sm text-gray-500 m-0 mt-2">
