@@ -111,6 +111,42 @@ export class LicenseComponent implements OnInit {
         return plan.plan === 'STARTER' || plan.licenseName === 'Starter Plan' || plan.planName === 'Starter Plan';
     }
 
+    public daysRemaining(expiredAt?: string): number | null {
+        if (!expiredAt) {
+            return null;
+        }
+        const end = new Date(expiredAt);
+        if (Number.isNaN(end.getTime())) {
+            return null;
+        }
+        const today = new Date();
+        const endDay = Date.UTC(end.getFullYear(), end.getMonth(), end.getDate());
+        const todayDay = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+        return Math.max(0, Math.round((endDay - todayDay) / 86_400_000));
+    }
+
+    public daysLabel(expiredAt?: string): string | null {
+        const days = this.daysRemaining(expiredAt);
+        if (days == null) {
+            return null;
+        }
+        if (days === 0) {
+            return this.transloco.translate('agency.license.assigned.days.today');
+        }
+        const form = this.transloco.getActiveLang() === 'pl' ? this.polishDayForm(days) : days === 1 ? 'one' : 'many';
+        return this.transloco.translate(`agency.license.assigned.days.${form}`, {count: days});
+    }
+
+    private polishDayForm(days: number): 'one' | 'few' | 'many' {
+        if (days == 1) {
+            return 'one'
+        }
+        if (days > 1) {
+            return 'many'
+        }
+        return 'many';
+    }
+
     public isCurrent(plan: LicensePlanDetails): boolean {
         if (!this.assigned) {
             return false;
