@@ -14,7 +14,9 @@ describe('LicenseComponent', () => {
         licensePlanId: 1,
         licenseName: 'Starter Plan',
         plan: 'STARTER',
-        price: 0,
+        priceMonthly: 0,
+        priceYearly: 0,
+        discount: 0,
         currencyCode: 'PLN',
         periodInMonths: 6,
         maxRoutes: 5,
@@ -27,7 +29,9 @@ describe('LicenseComponent', () => {
         licensePlanId: 2,
         licenseName: 'Basic Plan',
         plan: 'BASIC',
-        price: 49,
+        priceMonthly: 49,
+        priceYearly: 470,
+        discount: 20,
         currencyCode: 'PLN',
         periodInMonths: 1,
         maxRoutes: 20,
@@ -38,7 +42,9 @@ describe('LicenseComponent', () => {
 
     const assigned: AgencyLicense = {
         planName: 'Starter Plan',
-        price: 0,
+        priceMonthly: 0,
+        priceYearly: 0,
+        discount: 0,
         currencyCode: 'PLN',
         startAt: '2026-12-11T00:00:00',
         expiredAt: '2027-06-11T00:00:00',
@@ -77,6 +83,13 @@ describe('LicenseComponent', () => {
                             'agency.license.assign.starter': 'Wybierz ten plan',
                             'agency.license.assign.success': 'Plan Starter został przypisany.',
                             'agency.license.assign.failed': 'Nie udało się przypisać planu Starter.',
+                            'agency.license.price.monthly': 'miesięcznie',
+                            'agency.license.price.yearly': 'rocznie',
+                            'agency.license.discount': 'rabat {{count}}%',
+                            'agency.license.billing.monthly': 'Miesięcznie',
+                            'agency.license.billing.yearly': 'Rocznie',
+                            'agency.license.billing.save': 'Oszczędzasz {{count}}%',
+                            'agency.license.current': 'Twój plan',
                             'agency.license.limits.routes': 'Do {{count}} linii',
                             'agency.license.limits.trips': 'Do {{count}} kursów',
                             'agency.license.limits.calendars': 'Do {{count}} kalendarzy',
@@ -104,7 +117,10 @@ describe('LicenseComponent', () => {
         expect(text).toContain('Plany');
         expect(text).toContain('Starter Plan');
         expect(text).toContain('PLN');
+        expect(text).toContain('0 zł');
+        expect(text).toContain('49 zł');
         expect(text).toContain('Bezpłatnie na 6 mies.');
+        expect(text).toContain('Oszczędzasz 20%');
         expect(text).toContain('Do 5 linii');
         expect(text).toContain('Do 4 kursów');
         expect(text).toContain('Do 3 kalendarzy');
@@ -113,12 +129,22 @@ describe('LicenseComponent', () => {
         expect(text).toContain('Wybierz ten plan');
     });
 
+    it('shows the yearly price after the billing switch', () => {
+        const yearly = Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+            .find(button => button.textContent?.includes('Rocznie'));
+        yearly?.click();
+        fixture.detectChanges();
+
+        expect(fixture.nativeElement.textContent).toContain('470 zł');
+    });
+
     it('assigns the starter plan when it is clicked', () => {
-        const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
+        const button = Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+            .find(candidate => candidate.textContent?.includes('Wybierz ten plan')) as HTMLButtonElement;
         button.click();
         fixture.detectChanges();
 
-        expect(assignStarterLicense).toHaveBeenCalledWith('NEXTSTOP');
+        expect(assignStarterLicense).toHaveBeenCalledWith('NEXTSTOP', {plan: 'STARTER', period: 6});
         expect(showSuccess).toHaveBeenCalled();
         expect(fixture.nativeElement.textContent).not.toContain('Wybierz ten plan');
         expect(fixture.nativeElement.textContent).toContain('Basic Plan');

@@ -13,28 +13,17 @@
             {{ 'agency.license.assigned.title' | transloco }}
         </h2>
         @if (assigned) {
-            <article class="flex flex-col bg-white border border-gray-900 rounded-2xl p-6 max-w-md">
-                <h3 class="text-2xl font-semibold text-gray-900 m-0">
-                    {{ assigned.planName }}
-                </h3>
-                <p class="text-3xl font-semibold text-gray-900 mt-6 mb-1">
-                    {{ assigned.currencyCode }} {{ assigned.price | number:'1.0-2' }}
-                </p>
+            <article class="flex flex-col bg-slate-50 border border-slate-200 rounded-2xl p-6 max-w-md">
+                <span class="self-start rounded-full bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-1">
+                    {{ 'agency.license.current' | transloco }}
+                </span>
+                <ng-container *ngTemplateOutlet="planHead; context: { $implicit: assigned }"/>
                 @if (assigned.startAt && assigned.expiredAt) {
-                    <p class="text-sm text-gray-600 m-0">
+                    <p class="text-sm text-gray-500 m-0 mt-2">
                         {{ 'agency.license.assigned.range' | transloco:{ start: (assigned.startAt | date:'yyyy-MM-dd'), end: (assigned.expiredAt | date:'yyyy-MM-dd') } }}
                     </p>
                 }
-                <ul class="list-none m-0 mt-6 pt-6 border-t border-gray-200 flex flex-col gap-3 p-0">
-                    @for (limit of limits(assigned); track limit.key) {
-                        <li class="flex items-start gap-2 text-sm text-gray-800">
-                            <svg class="mt-0.5 shrink-0 text-gray-900" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-                                <path fill="currentColor" d="M6.2 11.2 2.9 7.9l1.1-1.1 2.2 2.2 5-5 1.1 1.1z"/>
-                            </svg>
-                            <span>{{ limit.key | transloco:{ count: limit.count } }}</span>
-                        </li>
-                    }
-                </ul>
+                <ng-container *ngTemplateOutlet="planLimits; context: { $implicit: assigned }"/>
             </article>
         } @else {
             <p class="text-sm text-gray-600 m-0">
@@ -48,43 +37,75 @@
             {{ 'agency.license.empty' | transloco }}
         </p>
     } @else if (visiblePlans.length > 0) {
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            @for (plan of visiblePlans; track plan.licensePlanId) {
-                @if (canAssign(plan)) {
+        @if (savings) {
+            <div class="flex justify-center mb-6" role="group" [attr.aria-label]="'agency.license.billing.monthly' | transloco">
+                <div class="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-gray-50 p-1">
                     <button type="button"
-                            class="flex flex-col text-left bg-white border border-gray-200 rounded-2xl p-6 cursor-pointer hover:border-gray-900 disabled:opacity-60"
-                            [disabled]="assigning"
-                            (click)="assignStarter()">
-                        <ng-container *ngTemplateOutlet="planCard; context: { $implicit: plan }"/>
-                        <span class="mt-6 text-sm font-semibold text-gray-900">
-                            {{ 'agency.license.assign.starter' | transloco }}
-                        </span>
+                            class="rounded-full px-4 py-1.5 text-sm text-gray-900"
+                            [class.bg-white]="billing === 'monthly'"
+                            [class.shadow-sm]="billing === 'monthly'"
+                            [attr.aria-pressed]="billing === 'monthly'"
+                            (click)="billing = 'monthly'">
+                        {{ 'agency.license.billing.monthly' | transloco }}
                     </button>
-                } @else {
-                    <article class="flex flex-col bg-white border border-gray-200 rounded-2xl p-6">
-                        <ng-container *ngTemplateOutlet="planCard; context: { $implicit: plan }"/>
-                    </article>
-                }
+                    <button type="button"
+                            class="rounded-full px-4 py-1.5 text-sm text-gray-700"
+                            [class.bg-white]="billing === 'yearly'"
+                            [class.shadow-sm]="billing === 'yearly'"
+                            [attr.aria-pressed]="billing === 'yearly'"
+                            (click)="billing = 'yearly'">
+                        {{ 'agency.license.billing.yearly' | transloco }}
+                        <span class="text-gray-500">· {{ 'agency.license.billing.save' | transloco:{ count: savings } }}</span>
+                    </button>
+                </div>
+            </div>
+        }
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
+            @for (plan of visiblePlans; track plan.licensePlanId) {
+                <article class="flex flex-col rounded-2xl border p-6"
+                         [class.bg-slate-50]="isCurrent(plan)"
+                         [class.border-slate-200]="isCurrent(plan)"
+                         [class.bg-white]="!isCurrent(plan)"
+                         [class.border-gray-200]="!isCurrent(plan)">
+                    @if (isCurrent(plan)) {
+                        <span class="self-start rounded-full bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-1 mb-4">
+                            {{ 'agency.license.current' | transloco }}
+                        </span>
+                    }
+                    <ng-container *ngTemplateOutlet="planHead; context: { $implicit: plan }"/>
+                    @if (canAssign(plan)) {
+                        <button type="button"
+                                class="mt-6 w-full rounded-lg bg-gray-100 text-gray-800 py-2.5 text-sm font-medium hover:bg-gray-200 disabled:opacity-60"
+                                [disabled]="assigning"
+                                (click)="assignStarter(plan)">
+                            {{ 'agency.license.assign.starter' | transloco }}
+                        </button>
+                    }
+                    <ng-container *ngTemplateOutlet="planLimits; context: { $implicit: plan }"/>
+                </article>
             }
         </div>
     }
 </div>
 
-<ng-template #planCard let-plan>
-    <p class="text-2xl font-semibold text-gray-900 m-0">
-        {{ plan.licenseName }}
+<ng-template #planHead let-plan>
+    <h3 class="text-2xl font-semibold text-gray-900 m-0 mt-4">
+        {{ plan.licenseName || plan.planName }}
+    </h3>
+    <p class="text-4xl font-semibold tracking-tight text-gray-900 m-0 mt-6">
+        {{ priceAmount(plan) | number:'1.0-0' }} {{ currencySuffix(plan.currencyCode) }}
     </p>
-    <p class="text-3xl font-semibold text-gray-900 mt-6 mb-1">
-        {{ plan.currencyCode }} {{ plan.price | number:'1.0-2' }}
-    </p>
-    <p class="text-sm text-gray-600 m-0">
-        @if (free(plan)) {
+    <p class="text-sm text-gray-500 m-0 mt-1">
+        @if (free(plan) && plan.periodInMonths) {
             {{ 'agency.license.period.free' | transloco:{ count: plan.periodInMonths } }}
-        } @else {
-            {{ 'agency.license.period' | transloco:{ count: plan.periodInMonths } }}
+        } @else if (!free(plan)) {
+            {{ plan.currencyCode }} / {{ (billing === 'yearly' ? 'agency.license.price.yearly' : 'agency.license.price.monthly') | transloco }}
         }
     </p>
-    <ul class="list-none m-0 mt-6 pt-6 border-t border-gray-200 flex flex-col gap-3 p-0">
+</ng-template>
+
+<ng-template #planLimits let-plan>
+    <ul class="list-none m-0 mt-6 pt-6 border-t border-gray-200 flex flex-col gap-2 p-0">
         @for (limit of limits(plan); track limit.key) {
             <li class="flex items-start gap-2 text-sm text-gray-800">
                 <svg class="mt-0.5 shrink-0 text-gray-900" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
