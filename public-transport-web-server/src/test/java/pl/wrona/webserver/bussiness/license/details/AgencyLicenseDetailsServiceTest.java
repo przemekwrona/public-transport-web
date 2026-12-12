@@ -70,7 +70,9 @@ class AgencyLicenseDetailsServiceTest {
         assertThat(response.getLicense().getMaxTrips()).isEqualTo(4);
         assertThat(response.getLicense().getMaxCalendars()).isEqualTo(3);
         assertThat(response.getLicense().getMaxBrigades()).isEqualTo(5);
-        assertThat(response.getLicense().getPrice()).isEqualTo(0.0);
+        assertThat(response.getLicense().getPriceMonthly()).isEqualTo(0.0);
+        assertThat(response.getLicense().getPriceYearly()).isEqualTo(0.0);
+        assertThat(response.getLicense().getDiscount()).isEqualTo(0);
         assertThat(response.getLicense().getCurrencyCode()).isEqualTo("PLN");
     }
 
@@ -90,7 +92,9 @@ class AgencyLicenseDetailsServiceTest {
         plan.setMaxTrips(4);
         plan.setMaxCalendars(3);
         plan.setMaxBrigades(5);
-        plan.setPrice(new BigDecimal("0.00"));
+        plan.setPriceMonthly(new BigDecimal("0.00"));
+        plan.setPriceYearly(new BigDecimal("0.00"));
+        plan.setDiscount(0);
         plan.setCurrencyCode("PLN");
         return plan;
     }

@@ -1,5 +1,6 @@
 package pl.wrona.webserver.bussiness.license.creator;
 
+import org.igeolab.iot.pt.server.api.model.LicensePlan;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -55,7 +56,7 @@ class StarterLicenseAssignerTest {
         when(licenseQueryRepository.findByLicenseCode("STARTER-NEXTSTOP")).thenReturn(Optional.empty());
         when(licenseQueryRepository.save(any(LicenseEntity.class))).thenReturn(saved);
 
-        starterLicenseAssigner.assign("NEXTSTOP");
+        starterLicenseAssigner.assign("NEXTSTOP", LicensePlan.STARTER, 6);
 
         ArgumentCaptor<LicenseEntity> license = ArgumentCaptor.forClass(LicenseEntity.class);
         verify(licenseQueryRepository).save(license.capture());
@@ -74,7 +75,7 @@ class StarterLicenseAssignerTest {
         agency.setCurrentLicense(new LicenseEntity());
         when(agencyRepository.findByAgencyCodeEquals("NEXTSTOP")).thenReturn(agency);
 
-        assertThatThrownBy(() -> starterLicenseAssigner.assign("NEXTSTOP"))
+        assertThatThrownBy(() -> starterLicenseAssigner.assign("NEXTSTOP", LicensePlan.STARTER, 6))
                 .isInstanceOf(BusinessException.class)
                 .extracting("exceptionCode")
                 .isEqualTo(StarterLicenseAssigner.ALREADY_ASSIGNED);
@@ -84,9 +85,10 @@ class StarterLicenseAssignerTest {
     private static LicensePlanEntity plan() {
         LicensePlanEntity plan = new LicensePlanEntity();
         plan.setName(LicensePlanName.STARTER);
-        plan.setPeriodInMonths(6);
+        plan.setPeriodInMonths(1);
         plan.setStartAt(LocalDateTime.of(2026, 1, 1, 0, 0));
         plan.setExpiredAt(LocalDateTime.of(2099, 12, 31, 23, 59));
+        plan.setEnabled(true);
         return plan;
     }
 }

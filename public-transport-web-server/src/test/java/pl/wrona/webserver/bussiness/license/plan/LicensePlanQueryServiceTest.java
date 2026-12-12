@@ -58,6 +58,19 @@ class LicensePlanQueryServiceTest {
     }
 
     @Test
+    void skipsAPlanThatIsDisabled() {
+        LocalDateTime now = LocalDateTime.of(2026, 12, 11, 12, 0);
+        LicensePlanEntity disabled = plan(4L, LocalDateTime.of(2026, 1, 1, 0, 0), LocalDateTime.of(2027, 1, 1, 0, 0));
+        disabled.setEnabled(false);
+        when(dateTimeProvider.now()).thenReturn(now);
+        when(licensePlanQueryRepository.findAll()).thenReturn(List.of(disabled));
+
+        LicensePlansResponse response = licensePlanQueryService.findActive();
+
+        assertThat(response.getPlans()).isEmpty();
+    }
+
+    @Test
     void mapsTheActivePlan() {
         LocalDateTime now = LocalDateTime.of(2026, 6, 1, 8, 0);
         LicensePlanEntity active = plan(7L, LocalDateTime.of(2026, 1, 1, 0, 0), LocalDateTime.of(2099, 12, 31, 23, 59, 59));
@@ -76,7 +89,10 @@ class LicensePlanQueryServiceTest {
         assertThat(details.getMaxTrips()).isEqualTo(4);
         assertThat(details.getMaxCalendars()).isEqualTo(3);
         assertThat(details.getMaxBrigades()).isEqualTo(5);
-        assertThat(details.getPrice()).isEqualTo(0.0);
+        assertThat(details.getPriceMonthly()).isEqualTo(0.0);
+        assertThat(details.getPriceYearly()).isEqualTo(0.0);
+        assertThat(details.getDiscount()).isEqualTo(0);
+        assertThat(details.getEnabled()).isTrue();
         assertThat(details.getCurrencyCode()).isEqualTo("PLN");
     }
 
@@ -92,7 +108,10 @@ class LicensePlanQueryServiceTest {
         plan.setMaxTrips(4);
         plan.setMaxCalendars(3);
         plan.setMaxBrigades(5);
-        plan.setPrice(BigDecimal.ZERO);
+        plan.setPriceMonthly(BigDecimal.ZERO);
+        plan.setPriceYearly(BigDecimal.ZERO);
+        plan.setDiscount(0);
+        plan.setEnabled(true);
         plan.setCurrencyCode("PLN");
         return plan;
     }

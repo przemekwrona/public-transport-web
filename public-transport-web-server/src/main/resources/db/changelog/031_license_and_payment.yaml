@@ -30,10 +30,16 @@ databaseChangeLog:
                   constraints:
                     nullable: false
               - column:
-                  name: price
+                  name: price_monthly
                   type: numeric(12, 2)
                   constraints:
                     nullable: false
+              - column:
+                  name: price_yearly
+                  type: numeric(12, 2)
+              - column:
+                  name: discount
+                  type: integer
               - column:
                   name: currency_code
                   type: varchar(3)
@@ -50,6 +56,12 @@ databaseChangeLog:
               - column:
                   name: expired_at
                   type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: enabled
+                  type: boolean
+                  defaultValueBoolean: true
                   constraints:
                     nullable: false
               - column:
@@ -85,8 +97,8 @@ databaseChangeLog:
       changes:
         - sql:
             sql: |
-              INSERT INTO license_plan (license_name, name, start_at, expired_at, max_routes, max_trips, max_calendars, max_brigades, price, currency_code, period_in_months)
-              VALUES ('Starter Plan', 'STARTER', TIMESTAMP '2026-01-01 00:00:00', TIMESTAMP '2099-12-31 23:59:59', 5, 4, 3, 5, 0.00, 'PLN', 1);
+              INSERT INTO license_plan (license_name, name, start_at, expired_at, max_routes, max_trips, max_calendars, max_brigades, price_monthly, price_yearly, discount, currency_code, period_in_months, enabled)
+              VALUES ('Starter Plan', 'STARTER', TIMESTAMP '2026-01-01 00:00:00', TIMESTAMP '2099-12-31 23:59:59', 5, 4, 3, 5, 0.00, 0.00, 0, 'PLN', 1, true);
       rollback:
         - sql:
             sql: DELETE FROM license_plan WHERE name = 'STARTER';
