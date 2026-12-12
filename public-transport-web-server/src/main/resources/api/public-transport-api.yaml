@@ -276,6 +276,12 @@ paths:
           required: true
           schema:
             type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignLicenseRequest'
       responses:
         201:
           description: Created
@@ -1677,6 +1683,19 @@ components:
         - PREMIUM
         - ENTERPRISE
 
+    AssignLicenseRequest:
+      type: object
+      required:
+        - plan
+        - period
+      properties:
+        plan:
+          $ref: '#/components/schemas/LicensePlan'
+        period:
+          type: integer
+          minimum: 1
+          description: License length in months
+
     AgencyLicense:
       type: object
       properties:
@@ -1700,9 +1719,15 @@ components:
           type: integer
         maxBrigades:
           type: integer
-        price:
+        priceMonthly:
           type: number
           format: double
+        priceYearly:
+          type: number
+          format: double
+        discount:
+          type: integer
+          description: Yearly discount in percent
         currencyCode:
           type: string
 
@@ -1738,9 +1763,17 @@ components:
           type: integer
         maxBrigades:
           type: integer
-        price:
+        priceMonthly:
           type: number
           format: double
+        priceYearly:
+          type: number
+          format: double
+        discount:
+          type: integer
+          description: Yearly discount in percent
+        enabled:
+          type: boolean
         currencyCode:
           type: string
 

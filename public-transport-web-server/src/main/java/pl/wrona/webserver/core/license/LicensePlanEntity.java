@@ -59,8 +59,17 @@ public class LicensePlanEntity {
     @Column(name = "max_brigades", nullable = false)
     private int maxBrigades;
 
-    @Column(name = "price", nullable = false, precision = 12, scale = 2)
-    private BigDecimal price;
+    @Column(name = "price_monthly", nullable = false, precision = 12, scale = 2)
+    private BigDecimal priceMonthly;
+
+    @Column(name = "price_yearly", nullable = false, precision = 12, scale = 2)
+    private BigDecimal priceYearly;
+
+    @Column(name = "discount", nullable = false)
+    private int discount;
+
+    @Column(name = "enabled", nullable = false)
+    private boolean enabled;
 
     @Column(name = "currency_code", nullable = false, length = 3)
     private String currencyCode;
