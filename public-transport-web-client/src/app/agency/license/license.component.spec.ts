@@ -80,7 +80,9 @@ describe('LicenseComponent', () => {
                             'agency.license.assigned.title': 'Twoja licencja',
                             'agency.license.assigned.empty': 'Nie masz obecnie żadnej przypisanej licencji.',
                             'agency.license.assigned.range': 'od {{start}} do {{end}}',
-                            'agency.license.assign.starter': 'Wybierz ten plan',
+                            'agency.license.assign.starter': 'Wybierz Darmowy Plan',
+                            'agency.license.plan.starter': 'Plan Startowy',
+                            'agency.license.plan.starter.tagline': 'Dobry na sam początek',
                             'agency.license.assign.success': 'Plan Starter został przypisany.',
                             'agency.license.assign.failed': 'Nie udało się przypisać planu Starter.',
                             'agency.license.price.monthly': 'miesięcznie',
@@ -115,7 +117,8 @@ describe('LicenseComponent', () => {
         const text = fixture.nativeElement.textContent as string;
 
         expect(text).toContain('Plany');
-        expect(text).toContain('Starter Plan');
+        expect(text).toContain('Plan Startowy');
+        expect(text).toContain('Dobry na sam początek');
         expect(text).toContain('PLN');
         expect(text).toContain('0 zł');
         expect(text).toContain('49 zł');
@@ -126,7 +129,7 @@ describe('LicenseComponent', () => {
         expect(text).toContain('Do 3 kalendarzy');
         expect(text).toContain('Do 5 brygad');
         expect(text).toContain('Nie masz obecnie żadnej przypisanej licencji.');
-        expect(text).toContain('Wybierz ten plan');
+        expect(text).toContain('Wybierz Darmowy Plan');
     });
 
     it('shows the yearly price after the billing switch', () => {
@@ -140,13 +143,13 @@ describe('LicenseComponent', () => {
 
     it('assigns the starter plan when it is clicked', () => {
         const button = Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
-            .find(candidate => candidate.textContent?.includes('Wybierz ten plan')) as HTMLButtonElement;
+            .find(candidate => candidate.textContent?.includes('Wybierz Darmowy Plan')) as HTMLButtonElement;
         button.click();
         fixture.detectChanges();
 
         expect(assignStarterLicense).toHaveBeenCalledWith('NEXTSTOP', {plan: 'STARTER', period: 6});
         expect(showSuccess).toHaveBeenCalled();
-        expect(fixture.nativeElement.textContent).not.toContain('Wybierz ten plan');
+        expect(fixture.nativeElement.textContent).not.toContain('Wybierz Darmowy Plan');
         expect(fixture.nativeElement.textContent).toContain('Basic Plan');
     });
 
@@ -159,7 +162,7 @@ describe('LicenseComponent', () => {
         expect(text).toContain('Twoja licencja');
         expect(text).toContain('od 2026-12-11 do 2027-06-11');
         expect(text).toContain('Basic Plan');
-        expect(text).not.toContain('Wybierz ten plan');
+        expect(text).not.toContain('Wybierz Darmowy Plan');
         expect(text).not.toContain('Nie masz obecnie żadnej przypisanej licencji.');
     });
 });

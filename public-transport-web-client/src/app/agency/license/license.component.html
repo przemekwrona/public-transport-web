@@ -90,8 +90,13 @@
 
 <ng-template #planHead let-plan>
     <h3 class="text-2xl font-semibold text-gray-900 m-0 mt-4">
-        {{ plan.licenseName || plan.planName }}
+        {{ planTitle(plan) }}
     </h3>
+    @if (planTagline(plan)) {
+        <p class="text-sm text-gray-500 m-0 mt-1">
+            {{ planTagline(plan) }}
+        </p>
+    }
     <p class="text-4xl font-semibold tracking-tight text-gray-900 m-0 mt-6">
         {{ priceAmount(plan) | number:'1.0-0' }} {{ currencySuffix(plan.currencyCode) }}
     </p>
