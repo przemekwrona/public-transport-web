@@ -1,5 +1,6 @@
 package pl.wrona.webserver.bussiness.license.creator;
 
+import org.igeolab.iot.pt.server.api.model.AssignLicenseRequest;
 import org.igeolab.iot.pt.server.api.model.LicensePlan;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -50,13 +51,18 @@ class StarterLicenseAssignerTest {
         agency.setAgencyCode("NEXTSTOP");
         LicensePlanEntity plan = plan();
         LicenseEntity saved = new LicenseEntity();
+
+        var request = new AssignLicenseRequest()
+                .plan(LicensePlan.STARTER)
+                .period(6);
+
         when(agencyRepository.findByAgencyCodeEquals("NEXTSTOP")).thenReturn(agency);
         when(dateTimeProvider.now()).thenReturn(now);
         when(licensePlanQueryRepository.findAll()).thenReturn(List.of(plan));
         when(licenseQueryRepository.findByLicenseCode("STARTER-NEXTSTOP")).thenReturn(Optional.empty());
         when(licenseQueryRepository.save(any(LicenseEntity.class))).thenReturn(saved);
 
-        starterLicenseAssigner.assign("NEXTSTOP", LicensePlan.STARTER, 6);
+        starterLicenseAssigner.assign("NEXTSTOP", request);
 
         ArgumentCaptor<LicenseEntity> license = ArgumentCaptor.forClass(LicenseEntity.class);
         verify(licenseQueryRepository).save(license.capture());
@@ -75,7 +81,11 @@ class StarterLicenseAssignerTest {
         agency.setCurrentLicense(new LicenseEntity());
         when(agencyRepository.findByAgencyCodeEquals("NEXTSTOP")).thenReturn(agency);
 
-        assertThatThrownBy(() -> starterLicenseAssigner.assign("NEXTSTOP", LicensePlan.STARTER, 6))
+        var request = new AssignLicenseRequest()
+                .plan(LicensePlan.STARTER)
+                .period(6);
+
+        assertThatThrownBy(() -> starterLicenseAssigner.assign("NEXTSTOP", request))
                 .isInstanceOf(BusinessException.class)
                 .extracting("exceptionCode")
                 .isEqualTo(StarterLicenseAssigner.ALREADY_ASSIGNED);

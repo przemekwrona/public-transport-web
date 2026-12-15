@@ -36,7 +36,8 @@ public class LicensePlanQueryService {
     }
 
     static boolean active(LicensePlanEntity plan, LocalDateTime now) {
-        return plan.getStartAt() != null
+        return plan.isEnabled()
+                && plan.getStartAt() != null
                 && plan.getExpiredAt() != null
                 && !plan.getStartAt().isAfter(now)
                 && plan.getExpiredAt().isAfter(now);
@@ -54,7 +55,10 @@ public class LicensePlanQueryService {
                 .maxTrips(entity.getMaxTrips())
                 .maxCalendars(entity.getMaxCalendars())
                 .maxBrigades(entity.getMaxBrigades())
-                .price(entity.getPrice() == null ? null : entity.getPrice().doubleValue())
+                .priceMonthly(entity.getPriceMonthly() == null ? null : entity.getPriceMonthly().doubleValue())
+                .priceYearly(entity.getPriceYearly() == null ? null : entity.getPriceYearly().doubleValue())
+                .discount(entity.getDiscount())
+                .enabled(entity.isEnabled())
                 .currencyCode(entity.getCurrencyCode());
     }
 }
