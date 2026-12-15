@@ -283,12 +283,12 @@ paths:
             schema:
               $ref: '#/components/schemas/AssignLicenseRequest'
       responses:
-        201:
-          description: Created
+        200:
+          description: Assigned
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AgencyLicenseResponse'
+                $ref: '#/components/schemas/Status'
 
   /licenses:
     get:
