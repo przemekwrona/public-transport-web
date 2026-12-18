@@ -24,7 +24,7 @@
                         </span>
                     }
                 </div>
-                <ng-container *ngTemplateOutlet="planHead; context: { $implicit: assigned }"/>
+                <ng-container *ngTemplateOutlet="planHead; context: { $implicit: assigned, billing: 'monthly' }"/>
                 @if (assigned.startAt && assigned.expiredAt) {
                     <p class="text-sm text-gray-500 m-0 mt-2">
                         {{ 'agency.license.assigned.range' | transloco:{ start: (assigned.startAt | date:'yyyy-MM-dd'), end: (assigned.expiredAt | date:'yyyy-MM-dd') } }}
@@ -44,30 +44,8 @@
             {{ 'agency.license.empty' | transloco }}
         </p>
     } @else if (visiblePlans.length > 0) {
-        @if (savings) {
-            <div class="flex justify-center mb-6" role="group" [attr.aria-label]="'agency.license.billing.monthly' | transloco">
-                <div class="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-gray-50 p-1">
-                    <button type="button"
-                            class="rounded-full px-4 py-1.5 text-sm text-gray-900"
-                            [class.bg-white]="billing === 'monthly'"
-                            [class.shadow-sm]="billing === 'monthly'"
-                            [attr.aria-pressed]="billing === 'monthly'"
-                            (click)="billing = 'monthly'">
-                        {{ 'agency.license.billing.monthly' | transloco }}
-                    </button>
-                    <button type="button"
-                            class="rounded-full px-4 py-1.5 text-sm text-gray-700"
-                            [class.bg-white]="billing === 'yearly'"
-                            [class.shadow-sm]="billing === 'yearly'"
-                            [attr.aria-pressed]="billing === 'yearly'"
-                            (click)="billing = 'yearly'">
-                        {{ 'agency.license.billing.yearly' | transloco }}
-                        <span class="text-gray-500">· {{ 'agency.license.billing.save' | transloco:{ count: savings } }}</span>
-                    </button>
-                </div>
-            </div>
-        }
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 items-stretch">
+        <div class="plans grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch"
+             [style.--plan-count]="visiblePlans.length">
             @for (plan of visiblePlans; track plan.licensePlanId) {
                 <article class="flex flex-col rounded-2xl border p-6"
                          [class.bg-slate-50]="isCurrent(plan)"
@@ -79,7 +57,7 @@
                             {{ 'agency.license.current' | transloco }}
                         </span>
                     }
-                    <ng-container *ngTemplateOutlet="planHead; context: { $implicit: plan }"/>
+                    <ng-container *ngTemplateOutlet="planHead; context: { $implicit: plan, billing: billingFor(plan), showBilling: showsBilling(plan), reserveTop: true }"/>
                     @if (canAssign(plan)) {
                         <button type="button"
                                 class="mt-6 w-full rounded-lg bg-gray-100 text-gray-800 py-2.5 text-sm font-medium hover:bg-gray-200 disabled:opacity-60"
@@ -95,7 +73,16 @@
     }
 </div>
 
-<ng-template #planHead let-plan>
+<ng-template #planHead let-plan let-billing="billing" let-showBilling="showBilling" let-reserveTop="reserveTop">
+    @if (showBilling || reserveTop) {
+        <div class="flex h-9 items-center justify-center">
+            @if (showBilling) {
+                <app-license-billing [billing]="billingFor(plan)"
+                                     [savings]="plan.discount || null"
+                                     (billingChange)="setBilling(plan, $event)"/>
+            }
+        </div>
+    }
     <h3 class="text-2xl font-semibold text-gray-900 m-0 mt-4">
         {{ planTitle(plan) }}
     </h3>
@@ -104,19 +91,43 @@
             {{ planTagline(plan) }}
         </p>
     }
-    <p class="text-4xl font-semibold tracking-tight text-gray-900 m-0 mt-6">
-        {{ priceAmount(plan) | number:'1.0-0' }} {{ currencySuffix(plan.currencyCode) }}
-    </p>
-    <p class="text-sm text-gray-500 m-0 mt-1">
-        @if (free(plan) && plan.periodInMonths) {
-            {{ 'agency.license.period.free' | transloco:{ count: plan.periodInMonths } }}
-        } @else if (!free(plan)) {
-            {{ plan.currencyCode }} / {{ (billing === 'yearly' ? 'agency.license.price.yearly' : 'agency.license.price.monthly') | transloco }}
+    @if (business(plan)) {
+        <p class="text-base font-medium leading-6 text-gray-900 m-0 mt-6">
+            {{ 'agency.license.plan.business.quote' | transloco }}
+        </p>
+    } @else {
+    <div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div>
+            <p class="text-4xl font-semibold tracking-tight text-gray-900 m-0">
+                {{ priceAmount(plan, billing) | number:'1.0-0' }} {{ currencySuffix(plan.currencyCode) }}
+            </p>
+            @if (free(plan) && plan.periodInMonths) {
+                <p class="text-sm text-gray-500 m-0 mt-1">
+                    {{ 'agency.license.period.free' | transloco:{ count: plan.periodInMonths } }}
+                </p>
+            }
+        </div>
+        @if (!free(plan)) {
+            <div>
+                <p class="text-sm text-gray-500 m-0">
+                    {{ plan.currencyCode }} / {{ ((billing ?? 'monthly') === 'yearly' ? 'agency.license.price.yearly' : 'agency.license.price.monthly') | transloco }}
+                </p>
+                <p class="text-sm text-gray-500 m-0 mt-0.5">
+                    {{ 'agency.license.price.net' | transloco }}
+                </p>
+            </div>
         }
-    </p>
+    </div>
+    }
 </ng-template>
 
 <ng-template #planLimits let-plan>
+    @if (business(plan)) {
+        <p class="text-sm text-gray-800 m-0 mt-6 pt-6 border-t border-gray-200">
+            {{ 'agency.license.plan.business.limits' | transloco }}
+            <a class="font-medium text-gray-900 underline" href="mailto:biuro@nastepnastacja.pl">{{ 'agency.license.plan.business.contact' | transloco }}</a>
+        </p>
+    } @else {
     <ul class="list-none m-0 mt-6 pt-6 border-t border-gray-200 flex flex-col gap-2 p-0">
         @for (limit of limits(plan); track limit.key) {
             <li class="flex items-start gap-2 text-sm text-gray-800">
@@ -127,4 +138,5 @@
             </li>
         }
     </ul>
+    }
 </ng-template>

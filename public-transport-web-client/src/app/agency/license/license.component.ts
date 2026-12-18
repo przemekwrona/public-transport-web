@@ -3,13 +3,15 @@ import {HttpErrorResponse} from '@angular/common/http';
 import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
 import {TranslocoPipe, TranslocoService} from '@jsverse/transloco';
-import {AgencyLicense, AgencyLicenseResponse, LicensePlanDetails, LicensePlansResponse, LicenseService} from '../../generated/public-transport-api';
+import {switchMap, throwError} from 'rxjs';
+import {AgencyLicense, AgencyLicenseResponse, LicensePlanDetails, LicensePlansResponse, LicenseService, Status} from '../../generated/public-transport-api';
 import {LoginService} from '../../auth/login.service';
 import {NotificationService} from '../../shared/notification.service';
+import {LicenseBilling, LicenseBillingComponent} from './license-billing/license-billing.component';
 
 @Component({
     selector: 'app-license',
-    imports: [TranslocoPipe, DecimalPipe, DatePipe, NgTemplateOutlet],
+    imports: [TranslocoPipe, DecimalPipe, DatePipe, NgTemplateOutlet, LicenseBillingComponent],
     templateUrl: './license.component.html',
     styleUrl: './license.component.scss',
     changeDetection: ChangeDetectionStrategy.Eager
@@ -19,7 +21,7 @@ export class LicenseComponent implements OnInit {
     public plans: LicensePlanDetails[] = [];
     public assigned: AgencyLicense | null = null;
     public assigning = false;
-    public billing: 'monthly' | 'yearly' = 'monthly';
+    private readonly billingByPlan = new Map<number, LicenseBilling>();
 
     constructor(
         private route: ActivatedRoute,
@@ -42,11 +44,16 @@ export class LicenseComponent implements OnInit {
         if (this.assigned || this.assigning || !plan.plan || plan.periodInMonths == null) {
             return;
         }
+        const agency = this.loginService.getInstance();
         this.assigning = true;
-        this.licenseService.assignStarterLicense(this.loginService.getInstance(), {
+        this.licenseService.assignStarterLicense(agency, {
             plan: plan.plan,
             period: plan.periodInMonths
-        }).subscribe({
+        }).pipe(
+            switchMap((status: Status) => status.status === Status.StatusEnum.Success
+                ? this.licenseService.getAgencyLicense(agency)
+                : throwError(() => status))
+        ).subscribe({
             next: (response: AgencyLicenseResponse) => {
                 this.assigning = false;
                 this.assigned = this.current(response.license);
@@ -80,8 +87,18 @@ export class LicenseComponent implements OnInit {
         return (plan.priceMonthly ?? 0) === 0;
     }
 
-    public priceAmount(plan: {priceMonthly?: number; priceYearly?: number}): number {
-        if (this.free(plan) || this.billing === 'monthly') {
+    public billingFor(plan: {licensePlanId?: number}): LicenseBilling {
+        return plan.licensePlanId == null ? 'monthly' : this.billingByPlan.get(plan.licensePlanId) ?? 'monthly';
+    }
+
+    public setBilling(plan: {licensePlanId?: number}, billing: LicenseBilling): void {
+        if (plan.licensePlanId != null) {
+            this.billingByPlan.set(plan.licensePlanId, billing);
+        }
+    }
+
+    public priceAmount(plan: {priceMonthly?: number; priceYearly?: number}, billing: LicenseBilling = 'monthly'): number {
+        if (this.free(plan) || billing === 'monthly') {
             return plan.priceMonthly ?? 0;
         }
         return plan.priceYearly ?? 0;
@@ -89,11 +106,6 @@ export class LicenseComponent implements OnInit {
 
     public currencySuffix(code?: string): string {
         return code === 'PLN' ? 'zł' : (code ?? '');
-    }
-
-    public get savings(): number | null {
-        const discount = Math.max(0, ...this.visiblePlans.map(plan => plan.discount ?? 0));
-        return discount > 0 ? discount : null;
     }
 
     public planTitle(plan: {plan?: string; licenseName?: string; planName?: string}): string {
@@ -104,11 +116,40 @@ export class LicenseComponent implements OnInit {
     }
 
     public planTagline(plan: {plan?: string; licenseName?: string; planName?: string}): string | null {
-        return this.starter(plan) ? this.transloco.translate('agency.license.plan.starter.tagline') : null;
+        if (this.starter(plan)) {
+            return this.transloco.translate('agency.license.plan.starter.tagline');
+        }
+        if (this.basic(plan)) {
+            return this.transloco.translate('agency.license.plan.basic.tagline');
+        }
+        if (this.business(plan)) {
+            return this.transloco.translate('agency.license.plan.business.tagline');
+        }
+        return null;
+    }
+
+    public showsBilling(plan: {plan?: string; licenseName?: string; planName?: string}): boolean {
+        return !this.starter(plan) && !this.business(plan);
+    }
+
+    public business(plan: {plan?: string; licenseName?: string; planName?: string}): boolean {
+        return plan.plan === 'ENTERPRISE'
+            || plan.licenseName === 'Plan Biznesowy'
+            || plan.planName === 'Plan Biznesowy'
+            || plan.licenseName === 'Enterprise Plan'
+            || plan.planName === 'Enterprise Plan';
     }
 
     private starter(plan: {plan?: string; licenseName?: string; planName?: string}): boolean {
         return plan.plan === 'STARTER' || plan.licenseName === 'Starter Plan' || plan.planName === 'Starter Plan';
+    }
+
+    private basic(plan: {plan?: string; licenseName?: string; planName?: string}): boolean {
+        return plan.plan === 'BASIC'
+            || plan.licenseName === 'Basic Plan'
+            || plan.planName === 'Basic Plan'
+            || plan.licenseName === 'Plan Podstawowy'
+            || plan.planName === 'Plan Podstawowy';
     }
 
     public daysRemaining(expiredAt?: string): number | null {
@@ -159,11 +200,34 @@ export class LicenseComponent implements OnInit {
 
     public limits(plan: {maxRoutes?: number; maxTrips?: number; maxCalendars?: number; maxBrigades?: number}): {key: string; count: number | undefined}[] {
         return [
-            {key: 'agency.license.limits.routes', count: plan.maxRoutes},
-            {key: 'agency.license.limits.trips', count: plan.maxTrips},
-            {key: 'agency.license.limits.calendars', count: plan.maxCalendars},
-            {key: 'agency.license.limits.brigades', count: plan.maxBrigades}
-        ];
+            this.limit('routes', plan.maxRoutes),
+            this.limit('trips', plan.maxTrips),
+            this.limit('calendars', plan.maxCalendars),
+            this.limit('brigades', plan.maxBrigades)
+        ].filter(limit => limit.count != null && limit.count >= 0);
+    }
+
+    public limitText(name: 'routes' | 'trips' | 'calendars' | 'brigades', count: number): string {
+        return this.transloco.translate(`agency.license.limits.${name}.${this.nounForm(count)}`, {count});
+    }
+
+    private limit(name: 'routes' | 'trips' | 'calendars' | 'brigades', count: number | undefined): {key: string; count: number | undefined} {
+        return {key: `agency.license.limits.${name}.${this.nounForm(count ?? 0)}`, count};
+    }
+
+    private nounForm(count: number): 'one' | 'few' | 'many' {
+        if (this.transloco.getActiveLang() !== 'pl') {
+            return count === 1 ? 'one' : 'many';
+        }
+        const mod10 = Math.abs(count) % 10;
+        const mod100 = Math.abs(count) % 100;
+        if (mod10 === 1 && mod100 !== 11) {
+            return 'one';
+        }
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+            return 'few';
+        }
+        return 'many';
     }
 
 }

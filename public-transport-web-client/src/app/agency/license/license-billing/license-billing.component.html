@@ -1,0 +1,25 @@
+<div role="group" [attr.aria-label]="'agency.license.billing.monthly' | transloco">
+    <div class="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-gray-50 p-1">
+        <button type="button"
+                class="rounded-full px-3 py-1 text-xs text-gray-900"
+                [class.bg-white]="billing === 'monthly'"
+                [class.shadow-sm]="billing === 'monthly'"
+                [attr.aria-pressed]="billing === 'monthly'"
+                (click)="select('monthly')">
+            {{ 'agency.license.billing.monthly' | transloco }}
+        </button>
+        <button type="button"
+                class="rounded-full px-3 py-1 text-xs"
+                [class.bg-violet-100]="billing !== 'yearly'"
+                [class.text-violet-900]="billing !== 'yearly'"
+                [class.bg-violet-600]="billing === 'yearly'"
+                [class.text-white]="billing === 'yearly'"
+                [attr.aria-pressed]="billing === 'yearly'"
+                (click)="select('yearly')">
+            {{ 'agency.license.billing.yearly' | transloco }}
+            @if (savings) {
+                <span [class.text-violet-700]="billing !== 'yearly'" [class.text-violet-100]="billing === 'yearly'">· {{ 'agency.license.billing.save' | transloco:{ count: savings } }}</span>
+            }
+        </button>
+    </div>
+</div>

@@ -1,0 +1,5 @@
+@media (min-width: 1280px) {
+    .plans {
+        grid-template-columns: repeat(var(--plan-count), minmax(0, 1fr));
+    }
+}
