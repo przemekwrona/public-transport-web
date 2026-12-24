@@ -51,6 +51,7 @@ export class TripListTimetableComponent implements OnInit {
     public loading = false;
     public downloadingPdf = false;
     public activeCalendars: GetActiveCalendarsResponse | null = null;
+    public readonly today = new Date();
 
     public get activeStops(): StopSequenceItem[] {
         return this.activeTab.tripMode === TripMode.Front ? this.frontStops : this.backStops;
