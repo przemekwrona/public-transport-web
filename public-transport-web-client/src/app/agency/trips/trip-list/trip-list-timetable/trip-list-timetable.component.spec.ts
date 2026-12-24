@@ -5,7 +5,8 @@ import {provideNoopAnimations} from '@angular/platform-browser/animations';
 
 import {TripListTimetableComponent} from './trip-list-timetable.component';
 import {LoginService} from '../../../../auth/login.service';
-import {RouteStopTimetableService, TripMode} from '../../../../generated/public-transport-api';
+import {NotificationService} from '../../../../shared/notification.service';
+import {CalendarService, RouteStopTimetableService, TripMode} from '../../../../generated/public-transport-api';
 
 describe('TripListTimetableComponent', () => {
     let component: TripListTimetableComponent;
@@ -37,7 +38,9 @@ describe('TripListTimetableComponent', () => {
                     }
                 },
                 {provide: LoginService, useValue: {getInstance: () => 'agency'}},
-                {provide: RouteStopTimetableService, useValue: {getRouteStopTimetable: () => of({departures: []})}}
+                {provide: RouteStopTimetableService, useValue: {getRouteStopTimetable: () => of({departures: []})}},
+                {provide: CalendarService, useValue: {getActiveCalendars: () => of({active: [{calendarName: '2026-09-01--2026-12-31'}], nearest: []})}},
+                {provide: NotificationService, useValue: {showError: () => undefined}}
             ]
         }).compileComponents();
 
@@ -67,5 +70,14 @@ describe('TripListTimetableComponent', () => {
         expect(component.activeTab.tripMode).toBe(TripMode.Back);
         expect(fixture.nativeElement.textContent).toContain('Back Stop');
         expect(fixture.nativeElement.textContent).not.toContain('Front Stop');
+    });
+
+    it('loads active calendars and renders the JSON response', () => {
+        expect(component.activeCalendars).toEqual({
+            active: [{calendarName: '2026-09-01--2026-12-31'}],
+            nearest: []
+        });
+        expect(fixture.nativeElement.textContent).toContain('"calendarName": "2026-09-01--2026-12-31"');
+        expect(fixture.nativeElement.textContent).toContain('"nearest": []');
     });
 });
