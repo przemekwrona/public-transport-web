@@ -11,6 +11,7 @@
                     <div class="flex items-center justify-between gap-3">
                         <div class="text-sm font-medium text-gray-900">
                             {{ calendar.startDate | date:'dd.MM.yy' }} - {{ calendar.endDate | date:'dd.MM.yy' }}
+                            <span class="text-2sm font-normal text-gray-500">#{{ calendar.calendarItemId?.code }}</span>
                         </div>
                         @if (showingNearestCalendar) {
                             <p-tag severity="info" [rounded]="true"
@@ -20,7 +21,6 @@
                                    [value]="'agency.trip.timetable.active' | transloco"></p-tag>
                         }
                     </div>
-                    <div class="text-2sm text-gray-500">#{{ calendar.calendarItemId?.code }}</div>
                     @if (calendar.symbols?.length) {
                         <div class="flex flex-wrap gap-1">
                             @for (symbol of calendar.symbols; track symbol.calendarSymbolId?.symbol) {

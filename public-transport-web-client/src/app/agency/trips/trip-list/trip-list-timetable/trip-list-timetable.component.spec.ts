@@ -93,7 +93,7 @@ describe('TripListTimetableComponent', () => {
         expect(component.activeCalendarItems[0].calendarName).toBe('2026-09-01--2026-12-31');
         expect(component.displayedCalendarItems.map(item => item.calendarItemId?.code)).toEqual(['0001']);
         expect(fixture.nativeElement.textContent).toContain('01.09.26 - 31.12.26');
-        expect(fixture.nativeElement.textContent).toContain('#0001');
+        expect(fixture.nativeElement.textContent).toMatch(/01\.09\.26 - 31\.12\.26\s+#0001/);
         expect(fixture.nativeElement.textContent).toContain('D');
         expect(fixture.nativeElement.textContent).not.toContain('01.01.27 - 30.06.27');
         expect(fixture.nativeElement.textContent).not.toContain('#0002');
@@ -122,7 +122,7 @@ describe('TripListTimetableComponent', () => {
         expect(component.showingNearestCalendar).toBeTrue();
         expect(component.displayedCalendarItems.map(item => item.calendarItemId?.code)).toEqual(['0002']);
         expect(fixture.nativeElement.textContent).toContain('01.01.27 - 30.06.27');
-        expect(fixture.nativeElement.textContent).toContain('#0002');
+        expect(fixture.nativeElement.textContent).toMatch(/01\.01\.27 - 30\.06\.27\s+#0002/);
         expect(fixture.nativeElement.textContent).not.toContain('#0003');
         expect(fixture.nativeElement.textContent).not.toContain('01.09.26 - 31.12.26');
     });
