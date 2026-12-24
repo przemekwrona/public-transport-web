@@ -79,6 +79,7 @@
   "agency.trip.edit.saveStops": "Missing value for 'agency.trip.edit.saveStops'",
   "agency.trip.timetable.nearestCalendar": "Najbliższy kalendarz",
   "agency.trip.timetable.activeCalendars": "Aktywne kalendarze",
+  "agency.trip.timetable.todayActiveCalendarsHint": "Dzisiaj jest {{date}}. Poniżej są aktywne kalendarze, dla których przygotowano rozkład jazdy.",
   "agency.trip.timetable.activeIn": "Aktywny za",
   "agency.trip.timetable.activeSince": "Aktywny od",
   "agency.trip.timetable.remaining": "Zostało",

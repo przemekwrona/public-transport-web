@@ -79,6 +79,7 @@
   "agency.trip.edit.saveStops": "Save stop list",
   "agency.trip.timetable.nearestCalendar": "Nearest calendar",
   "agency.trip.timetable.activeCalendars": "Active calendars",
+  "agency.trip.timetable.todayActiveCalendarsHint": "Today is {{date}}. Below are the active calendars for which a timetable has been prepared.",
   "agency.trip.timetable.activeIn": "Active in",
   "agency.trip.timetable.activeSince": "Active for",
   "agency.trip.timetable.remaining": "Remaining",
