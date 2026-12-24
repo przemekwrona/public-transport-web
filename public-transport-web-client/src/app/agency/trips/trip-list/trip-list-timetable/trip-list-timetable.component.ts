@@ -1,12 +1,14 @@
 import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {JsonPipe} from "@angular/common";
+import {DatePipe} from "@angular/common";
 import {ActivatedRoute, Data} from "@angular/router";
 import {map} from "rxjs";
 import {MatTabsModule} from "@angular/material/tabs";
-import {TranslocoPipe} from "@jsverse/transloco";
+import {TranslocoPipe, TranslocoService} from "@jsverse/transloco";
 import {HttpErrorResponse} from "@angular/common/http";
+import {TagModule} from "primeng/tag";
 import {
     BrigadeTimetableVariant,
+    CalendarItemBody,
     CalendarService,
     ErrorResponse,
     GetActiveCalendarsResponse,
@@ -32,7 +34,7 @@ export interface TimetableDirectionTab {
     styleUrl: './trip-list-timetable.component.scss',
     standalone: true,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [TimetableBoardComponent, MatTabsModule, TranslocoPipe, JsonPipe]
+    imports: [TimetableBoardComponent, MatTabsModule, TranslocoPipe, DatePipe, TagModule]
 })
 export class TripListTimetableComponent implements OnInit {
     public readonly tabs: TimetableDirectionTab[] = [
@@ -48,10 +50,18 @@ export class TripListTimetableComponent implements OnInit {
     public timetableVariant: BrigadeTimetableVariant = {departures: []};
     public loading = false;
     public downloadingPdf = false;
-    public activeCalendars: GetActiveCalendarsResponse | ErrorResponse | null = null;
+    public activeCalendars: GetActiveCalendarsResponse | null = null;
 
     public get activeStops(): StopSequenceItem[] {
         return this.activeTab.tripMode === TripMode.Front ? this.frontStops : this.backStops;
+    }
+
+    public get activeCalendarItems(): CalendarItemBody[] {
+        return this.activeCalendars?.active ?? [];
+    }
+
+    public get nearestCalendarItems(): CalendarItemBody[] {
+        return this.activeCalendars?.nearest ?? [];
     }
 
     constructor(
@@ -59,7 +69,8 @@ export class TripListTimetableComponent implements OnInit {
         private loginService: LoginService,
         private routeStopTimetableService: RouteStopTimetableService,
         private calendarService: CalendarService,
-        private notificationService: NotificationService
+        private notificationService: NotificationService,
+        private translocoService: TranslocoService
     ) {
     }
 
@@ -82,10 +93,17 @@ export class TripListTimetableComponent implements OnInit {
             },
             error: (response: HttpErrorResponse): void => {
                 const payload: ErrorResponse = response.error;
-                this.activeCalendars = payload ?? {message: response.message};
+                this.activeCalendars = {active: [], nearest: []};
                 this.notificationService.showError(`${payload?.errorCode ?? response.status} ${payload?.message ?? response.message}`);
             }
         });
+    }
+
+    public daysUntilStartText(startDate?: string): string {
+        const days = this.daysUntilStart(startDate);
+        return days === 1
+            ? this.translocoService.translate('agency.trip.timetable.oneDay')
+            : this.translocoService.translate('agency.trip.timetable.days', {count: days});
     }
 
     public selectTab(tab: TimetableDirectionTab): void {
@@ -161,5 +179,16 @@ export class TripListTimetableComponent implements OnInit {
                 this.downloadingPdf = false;
             }
         });
+    }
+
+    private daysUntilStart(startDate?: string): number {
+        if (!startDate) {
+            return 0;
+        }
+        const start = new Date(startDate);
+        const today = new Date();
+        start.setHours(0, 0, 0, 0);
+        today.setHours(0, 0, 0, 0);
+        return Math.round((start.getTime() - today.getTime()) / 86_400_000);
     }
 }
