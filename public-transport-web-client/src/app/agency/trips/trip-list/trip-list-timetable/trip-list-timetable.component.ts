@@ -64,6 +64,18 @@ export class TripListTimetableComponent implements OnInit {
         return this.activeCalendars?.nearest ?? [];
     }
 
+    public get showingNearestCalendar(): boolean {
+        return this.activeCalendarItems.length === 0 && this.nearestCalendarItems.length > 0;
+    }
+
+    public get displayedCalendarItems(): CalendarItemBody[] {
+        if (this.activeCalendarItems.length > 0) {
+            return this.activeCalendarItems;
+        }
+        const nearest = this.nearestCalendarItems[0];
+        return nearest ? [nearest] : [];
+    }
+
     constructor(
         private route: ActivatedRoute,
         private loginService: LoginService,

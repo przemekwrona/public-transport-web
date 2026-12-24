@@ -89,13 +89,41 @@ describe('TripListTimetableComponent', () => {
         expect(fixture.nativeElement.textContent).not.toContain('Front Stop');
     });
 
-    it('loads active calendars and renders the date ranges', () => {
+    it('loads active calendars and renders only the active date range', () => {
         expect(component.activeCalendarItems[0].calendarName).toBe('2026-09-01--2026-12-31');
-        expect(component.nearestCalendarItems[0].calendarItemId?.code).toBe('0002');
+        expect(component.displayedCalendarItems.map(item => item.calendarItemId?.code)).toEqual(['0001']);
         expect(fixture.nativeElement.textContent).toContain('01.09.26 - 31.12.26');
         expect(fixture.nativeElement.textContent).toContain('#0001');
         expect(fixture.nativeElement.textContent).toContain('D');
-        expect(fixture.nativeElement.textContent).toContain('01.01.27 - 30.06.27');
+        expect(fixture.nativeElement.textContent).not.toContain('01.01.27 - 30.06.27');
+        expect(fixture.nativeElement.textContent).not.toContain('#0002');
         expect(fixture.nativeElement.textContent).not.toContain('"calendarName"');
+    });
+
+    it('shows the nearest calendar when there is no active calendar', () => {
+        component.activeCalendars = {
+            active: [],
+            nearest: [{
+                calendarItemId: {code: '0002'},
+                calendarName: '2027-01-01--2027-06-30',
+                startDate: '2027-01-01',
+                endDate: '2027-06-30',
+                symbols: []
+            }, {
+                calendarItemId: {code: '0003'},
+                calendarName: '2027-07-01--2027-12-31',
+                startDate: '2027-07-01',
+                endDate: '2027-12-31',
+                symbols: []
+            }]
+        };
+        fixture.detectChanges();
+
+        expect(component.showingNearestCalendar).toBeTrue();
+        expect(component.displayedCalendarItems.map(item => item.calendarItemId?.code)).toEqual(['0002']);
+        expect(fixture.nativeElement.textContent).toContain('01.01.27 - 30.06.27');
+        expect(fixture.nativeElement.textContent).toContain('#0002');
+        expect(fixture.nativeElement.textContent).not.toContain('#0003');
+        expect(fixture.nativeElement.textContent).not.toContain('01.09.26 - 31.12.26');
     });
 });
