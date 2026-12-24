@@ -112,10 +112,15 @@ export class TripListTimetableComponent implements OnInit {
     }
 
     public daysUntilStartText(startDate?: string): string {
-        const days = this.daysUntilStart(startDate);
-        return days === 1
-            ? this.translocoService.translate('agency.trip.timetable.oneDay')
-            : this.translocoService.translate('agency.trip.timetable.days', {count: days});
+        return this.formatDays(this.daysUntil(startDate));
+    }
+
+    public daysSinceStartText(startDate?: string): string {
+        return this.formatDays(Math.max(0, -this.daysUntil(startDate)));
+    }
+
+    public daysUntilEndText(endDate?: string): string {
+        return this.formatDays(Math.max(0, this.daysUntil(endDate)));
     }
 
     public selectTab(tab: TimetableDirectionTab): void {
@@ -193,14 +198,20 @@ export class TripListTimetableComponent implements OnInit {
         });
     }
 
-    private daysUntilStart(startDate?: string): number {
-        if (!startDate) {
+    private formatDays(days: number): string {
+        return days === 1
+            ? this.translocoService.translate('agency.trip.timetable.oneDay')
+            : this.translocoService.translate('agency.trip.timetable.days', {count: days});
+    }
+
+    private daysUntil(date?: string): number {
+        if (!date) {
             return 0;
         }
-        const start = new Date(startDate);
+        const target = new Date(date);
         const today = new Date();
-        start.setHours(0, 0, 0, 0);
+        target.setHours(0, 0, 0, 0);
         today.setHours(0, 0, 0, 0);
-        return Math.round((start.getTime() - today.getTime()) / 86_400_000);
+        return Math.round((target.getTime() - today.getTime()) / 86_400_000);
     }
 }
