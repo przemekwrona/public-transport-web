@@ -1306,6 +1306,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/Status'
 
+  /agency/{agency}/calendar-item/active:
+    $ref: './paths/calendars-api.yaml#/paths/~1agency~1{agency}~1calendar-item~1active'
+
   /agency/{agency}/calendar-item/{calendarCode}:
     get:
       tags:

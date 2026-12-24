@@ -34,6 +34,14 @@ public class CalendarItemReaderService {
     })
     public GetCalendarItemResponse getCalendarItems(String instance) {
         var items = calendarItemQueryService.findByStartDateAndEndDate(instance);
+        return new GetCalendarItemResponse()
+                .items(mapItems(instance, items));
+    }
+
+    public List<CalendarItemBody> mapItems(String instance, List<CalendarItemEntity> items) {
+        if (items.isEmpty()) {
+            return List.of();
+        }
 
         var calendarNames = items.stream().map(CalendarItemEntity::getCalendarName).toList();
 
@@ -45,7 +53,7 @@ public class CalendarItemReaderService {
         var dateDictionary = symbolDateEntities.stream()
                 .collect(Collectors.groupingBy(entity -> entity.getCalendar().getServiceId()));
 
-        var responseItems = items.stream()
+        return items.stream()
                 .map(item -> {
                     var symbols = symbolDictionary.getOrDefault(item, List.of()).stream()
                             .map(it -> CalendarBodyMapper.applySymbol(item, it, dateDictionary))
@@ -60,9 +68,6 @@ public class CalendarItemReaderService {
                             .symbols(symbols);
                 })
                 .toList();
-
-        return new GetCalendarItemResponse()
-                .items(responseItems);
     }
 
     @PreAgencyAuthorize(roles = {
