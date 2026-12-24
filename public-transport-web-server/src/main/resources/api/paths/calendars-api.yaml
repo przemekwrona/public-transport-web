@@ -2,6 +2,26 @@ openapi: 3.0.0
 info:
 
 paths:
+  /agency/{agency}/calendar-item/active:
+    get:
+      tags:
+        - calendar
+      summary: Return calendars active on the current date and the nearest upcoming calendars
+      operationId: getActiveCalendars
+      parameters:
+        - in: path
+          name: agency
+          required: true
+          schema:
+            type: string
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetActiveCalendarsResponse'
+
   /agency/{agency}/calendar-item:
     get:
       tags:
@@ -131,6 +151,18 @@ components:
       type: object
       properties:
         items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CalendarItemBody'
+
+    GetActiveCalendarsResponse:
+      type: object
+      properties:
+        active:
+          type: array
+          items:
+            $ref: '#/components/schemas/CalendarItemBody'
+        nearest:
           type: array
           items:
             $ref: '#/components/schemas/CalendarItemBody'
