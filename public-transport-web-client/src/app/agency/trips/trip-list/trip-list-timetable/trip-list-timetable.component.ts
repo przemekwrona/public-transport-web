@@ -1,10 +1,15 @@
 import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
+import {JsonPipe} from "@angular/common";
 import {ActivatedRoute, Data} from "@angular/router";
 import {map} from "rxjs";
 import {MatTabsModule} from "@angular/material/tabs";
 import {TranslocoPipe} from "@jsverse/transloco";
+import {HttpErrorResponse} from "@angular/common/http";
 import {
     BrigadeTimetableVariant,
+    CalendarService,
+    ErrorResponse,
+    GetActiveCalendarsResponse,
     RouteStopTimetable,
     RouteStopTimetableService,
     RouteStops,
@@ -12,6 +17,7 @@ import {
 } from "../../../../generated/public-transport-api";
 import {buildStopSequence, StopSequenceItem} from "./stop-sequence";
 import {LoginService} from "../../../../auth/login.service";
+import {NotificationService} from "../../../../shared/notification.service";
 import {getRouteParam} from "../trip-list.resolver";
 import {TimetableBoardComponent} from "../../../brigade/brigade-scheduler/brigade-timetable-modal/timetable-board/timetable-board.component";
 
@@ -26,7 +32,7 @@ export interface TimetableDirectionTab {
     styleUrl: './trip-list-timetable.component.scss',
     standalone: true,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [TimetableBoardComponent, MatTabsModule, TranslocoPipe]
+    imports: [TimetableBoardComponent, MatTabsModule, TranslocoPipe, JsonPipe]
 })
 export class TripListTimetableComponent implements OnInit {
     public readonly tabs: TimetableDirectionTab[] = [
@@ -42,6 +48,7 @@ export class TripListTimetableComponent implements OnInit {
     public timetableVariant: BrigadeTimetableVariant = {departures: []};
     public loading = false;
     public downloadingPdf = false;
+    public activeCalendars: GetActiveCalendarsResponse | ErrorResponse | null = null;
 
     public get activeStops(): StopSequenceItem[] {
         return this.activeTab.tripMode === TripMode.Front ? this.frontStops : this.backStops;
@@ -50,17 +57,33 @@ export class TripListTimetableComponent implements OnInit {
     constructor(
         private route: ActivatedRoute,
         private loginService: LoginService,
-        private routeStopTimetableService: RouteStopTimetableService
+        private routeStopTimetableService: RouteStopTimetableService,
+        private calendarService: CalendarService,
+        private notificationService: NotificationService
     ) {
     }
 
     ngOnInit(): void {
+        this.loadActiveCalendars();
         this.route.data.pipe(map((data: Data) => data['response'] as RouteStops)).subscribe(response => {
             this.frontStops = buildStopSequence(response?.front);
             this.backStops = buildStopSequence(response?.back);
 
             if (this.activeTab.tripMode === TripMode.Front && this.frontStops.length > 0) {
                 this.loadStopTimetable(this.frontStops[0]);
+            }
+        });
+    }
+
+    private loadActiveCalendars(): void {
+        this.calendarService.getActiveCalendars(this.loginService.getInstance()).subscribe({
+            next: (response: GetActiveCalendarsResponse) => {
+                this.activeCalendars = response;
+            },
+            error: (response: HttpErrorResponse): void => {
+                const payload: ErrorResponse = response.error;
+                this.activeCalendars = payload ?? {message: response.message};
+                this.notificationService.showError(`${payload?.errorCode ?? response.status} ${payload?.message ?? response.message}`);
             }
         });
     }

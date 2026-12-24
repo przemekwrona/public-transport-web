@@ -1,4 +1,8 @@
 <div class="flex flex-col items-stretch gap-5 lg:gap-7.5">
+    <div class="rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-3">
+        <div class="text-sm font-medium text-gray-900 mb-2">{{ 'agency.trip.timetable.activeCalendars' | transloco }}</div>
+        <pre class="text-xs text-gray-800 overflow-x-auto whitespace-pre-wrap break-all m-0">{{ activeCalendars | json }}</pre>
+    </div>
     <nav mat-tab-nav-bar [tabPanel]="tabPanel" class="mb-5">
         @for (tab of tabs; track tab.tripMode) {
             <a mat-tab-link
