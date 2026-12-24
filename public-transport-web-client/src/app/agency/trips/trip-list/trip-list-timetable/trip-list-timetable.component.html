@@ -8,7 +8,7 @@
         <div class="card-body flex flex-col gap-1.5">
             @for (calendar of displayedCalendarItems; track calendar.calendarItemId?.code) {
                 <div class="flex flex-col gap-1.5 rounded-xl px-3.5 py-2.5 border border-gray-200">
-                    <div class="flex items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="text-sm font-medium text-gray-900">
                             {{ calendar.startDate | date:'dd.MM.yy' }} - {{ calendar.endDate | date:'dd.MM.yy' }}
                             <span class="text-2sm font-normal text-gray-500">#{{ calendar.calendarItemId?.code }}</span>
@@ -17,8 +17,12 @@
                             <p-tag severity="info" [rounded]="true"
                                    [value]="('agency.trip.timetable.activeIn' | transloco) + ' ' + daysUntilStartText(calendar.startDate)"></p-tag>
                         } @else {
-                            <p-tag severity="success" [rounded]="true"
-                                   [value]="'agency.trip.timetable.active' | transloco"></p-tag>
+                            <div class="flex flex-wrap items-center justify-end gap-1">
+                                <p-tag severity="success" [rounded]="true"
+                                       [value]="('agency.trip.timetable.activeSince' | transloco) + ' ' + daysSinceStartText(calendar.startDate)"></p-tag>
+                                <p-tag severity="secondary" [rounded]="true"
+                                       [value]="('agency.trip.timetable.remaining' | transloco) + ' ' + daysUntilEndText(calendar.endDate)"></p-tag>
+                            </div>
                         }
                     </div>
                     @if (calendar.symbols?.length) {

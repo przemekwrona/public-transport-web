@@ -94,6 +94,8 @@ describe('TripListTimetableComponent', () => {
         expect(component.displayedCalendarItems.map(item => item.calendarItemId?.code)).toEqual(['0001']);
         expect(fixture.nativeElement.textContent).toContain('01.09.26 - 31.12.26');
         expect(fixture.nativeElement.textContent).toMatch(/01\.09\.26 - 31\.12\.26\s+#0001/);
+        expect(fixture.nativeElement.textContent).toContain('agency.trip.timetable.activeSince');
+        expect(fixture.nativeElement.textContent).toContain('agency.trip.timetable.remaining');
         expect(fixture.nativeElement.textContent).toContain('D');
         expect(fixture.nativeElement.textContent).not.toContain('01.01.27 - 30.06.27');
         expect(fixture.nativeElement.textContent).not.toContain('#0002');
