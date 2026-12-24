@@ -6,6 +6,7 @@ import {provideNoopAnimations} from '@angular/platform-browser/animations';
 import {TripListTimetableComponent} from './trip-list-timetable.component';
 import {LoginService} from '../../../../auth/login.service';
 import {NotificationService} from '../../../../shared/notification.service';
+import {TranslocoService} from '@jsverse/transloco';
 import {CalendarService, RouteStopTimetableService, TripMode} from '../../../../generated/public-transport-api';
 
 describe('TripListTimetableComponent', () => {
@@ -39,8 +40,24 @@ describe('TripListTimetableComponent', () => {
                 },
                 {provide: LoginService, useValue: {getInstance: () => 'agency'}},
                 {provide: RouteStopTimetableService, useValue: {getRouteStopTimetable: () => of({departures: []})}},
-                {provide: CalendarService, useValue: {getActiveCalendars: () => of({active: [{calendarName: '2026-09-01--2026-12-31'}], nearest: []})}},
-                {provide: NotificationService, useValue: {showError: () => undefined}}
+                {provide: CalendarService, useValue: {getActiveCalendars: () => of({
+                    active: [{
+                        calendarItemId: {code: '0001'},
+                        calendarName: '2026-09-01--2026-12-31',
+                        startDate: '2026-09-01',
+                        endDate: '2026-12-31',
+                        symbols: [{designation: 'D'}]
+                    }],
+                    nearest: [{
+                        calendarItemId: {code: '0002'},
+                        calendarName: '2027-01-01--2027-06-30',
+                        startDate: '2027-01-01',
+                        endDate: '2027-06-30',
+                        symbols: []
+                    }]
+                })}},
+                {provide: NotificationService, useValue: {showError: () => undefined}},
+                {provide: TranslocoService, useValue: {translate: (key: string) => key}}
             ]
         }).compileComponents();
 
@@ -72,12 +89,13 @@ describe('TripListTimetableComponent', () => {
         expect(fixture.nativeElement.textContent).not.toContain('Front Stop');
     });
 
-    it('loads active calendars and renders the JSON response', () => {
-        expect(component.activeCalendars).toEqual({
-            active: [{calendarName: '2026-09-01--2026-12-31'}],
-            nearest: []
-        });
-        expect(fixture.nativeElement.textContent).toContain('"calendarName": "2026-09-01--2026-12-31"');
-        expect(fixture.nativeElement.textContent).toContain('"nearest": []');
+    it('loads active calendars and renders the date ranges', () => {
+        expect(component.activeCalendarItems[0].calendarName).toBe('2026-09-01--2026-12-31');
+        expect(component.nearestCalendarItems[0].calendarItemId?.code).toBe('0002');
+        expect(fixture.nativeElement.textContent).toContain('01.09.26 - 31.12.26');
+        expect(fixture.nativeElement.textContent).toContain('#0001');
+        expect(fixture.nativeElement.textContent).toContain('D');
+        expect(fixture.nativeElement.textContent).toContain('01.01.27 - 30.06.27');
+        expect(fixture.nativeElement.textContent).not.toContain('"calendarName"');
     });
 });
