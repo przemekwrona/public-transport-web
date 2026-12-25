@@ -3,6 +3,7 @@ package pl.wrona.webserver.core.calendar;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -35,7 +36,7 @@ public class CalendarSymbolEntity {
     @SequenceGenerator(name = "calendar_symbol_id_seq", sequenceName = "calendar_symbol_id_seq", allocationSize = 1)
     private Long serviceId;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "agency_id", nullable = false)
     private AgencyEntity agency;
 
@@ -59,7 +60,7 @@ public class CalendarSymbolEntity {
     @OneToMany(mappedBy = "calendar", cascade = CascadeType.ALL)
     private Set<TimetableGeneratorItemEntity> timetableGenerators;
 
-    @ManyToOne(cascade = CascadeType.ALL)
+    @ManyToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JoinColumn(name = "calendar_item_id", nullable = false)
     private CalendarItemEntity calendarItem;
 
