@@ -65,6 +65,7 @@ public class RouteStopTimetableService {
             PreAgencyAuthorize.Role.DISPATCHER,
             PreAgencyAuthorize.Role.DRIVER
     })
+    @Transactional(readOnly = true)
     public RouteStopTimetable getRouteStopTimetable(String instance, String routeCode, String stopCode, TripMode tripMode) {
         List<Departure> departures = loadDepartures(instance, routeCode, stopCode, tripMode);
         return new RouteStopTimetable()
