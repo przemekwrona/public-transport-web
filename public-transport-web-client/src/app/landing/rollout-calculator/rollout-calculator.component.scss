@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+:host ::ng-deep .p-slider {
+  height: 0.4rem;
+}
+
+#calculator {
+  scroll-margin-top: 1rem;
+}
