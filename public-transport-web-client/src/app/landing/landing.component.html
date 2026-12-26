@@ -48,6 +48,8 @@
                             <!--                               class="rounded-md px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-700 hover:text-white">Team</a>-->
                             <a href="#/company" (click)="scrollToProduct($event)"
                                class="rounded-md px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-700 hover:text-white">Produkt</a>
+                            <a href="#/company" (click)="scrollToCalculator($event)"
+                               class="rounded-md px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-700 hover:text-white">Kalkulator</a>
                             <a href="#/company" (click)="scrollToAbout($event)"
                                class="rounded-md px-3 py-2 text-sm font-medium text-gray-900 hover:bg-gray-700 hover:text-white">O
                                 Mnie</a>
@@ -184,7 +186,7 @@
                     </div>
                 </div>
 
-                <div class="flex flex-col md:flex-row justify-center xl:justify-start space-x-4">
+                <div class="flex flex-col md:flex-row justify-center xl:justify-start space-x-4 mb-10">
                     <div class="px-2 h-20 mx-auto md:mx-0 bg-gray-200 rounded-lg flex items-center justify-center mb-5 md:mb-0">
                         <img src="assets/media/images/landing-page/timetables_icon.png" width="64" height="64" alt="" loading="lazy" decoding="async">
                     </div>
@@ -204,6 +206,8 @@
 
 </section>
 <!-- feature section //end -->
+
+<app-rollout-calculator></app-rollout-calculator>
 
 <!-- gallery section -->
 <!--<section class="bg-white py-10 md:py-16">-->
@@ -416,7 +420,7 @@
 <!-- book section //end -->
 
 <!-- footer -->
-<footer class="bg-gray-900 text-white py-10">
+<footer id="contact" class="bg-gray-900 text-white py-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid md:grid-cols-3 gap-8">
 
@@ -435,6 +439,7 @@
                 <ul class="space-y-2 text-sm">
                     <li><a href="#/company" (click)="scrollToHeader($event)" class="hover:underline">Strona główna</a></li>
                     <li><a href="#/company" (click)="scrollToProduct($event)" class="hover:underline">Usługi</a></li>
+                    <li><a href="#/company" (click)="scrollToCalculator($event)" class="hover:underline">Kalkulator</a></li>
                     <li><a href="#/company" (click)="scrollToAbout($event)" class="hover:underline">O mnie</a></li>
                 </ul>
             </div>

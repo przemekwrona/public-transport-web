@@ -52,6 +52,11 @@ export class LandingComponent implements OnInit {
         this.scrollToElement("#product");
     }
 
+    public scrollToCalculator(event?: Event): void {
+        event?.preventDefault();
+        this.scrollToElement("#calculator");
+    }
+
     public scrollToAbout(event?: Event): void {
         event?.preventDefault();
         this.scrollToElement("#about");
