@@ -89,7 +89,6 @@ public class TripMapper {
                 .headsign(trip.getHeadsign())
                 .createdAt(trip.getCreatedAt())
                 .updatedAt(trip.getUpdatedAt())
-                .matchAnyBrigade(tripWithBrigades.containsKey(trip.getTripId()))
                 .profile(trip.getTripProfiles().stream()
                         .map(profile -> new ProfileShortcut()
                                 .trafficMode(TripTrafficModeMapper.map(profile.getTrafficMode()))
