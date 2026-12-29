@@ -9,10 +9,7 @@ import pl.wrona.webserver.core.agency.TripVariantMode;
 import pl.wrona.webserver.security.PreAgencyAuthorize;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -55,11 +52,6 @@ public class RouteQueryService {
     })
     public RouteEntity findRouteByAgencyCodeAndRouteId(String instance, RouteId routeId) {
         return this.routeQueryRepository.findByAgencyCodeAndLineAndName(instance, routeId.getLine(), routeId.getName(), routeId.getVersion());
-    }
-
-    public Map<Long, RouteEntity> findByExistsBrigade(String agencyCode) {
-        return this.routeQueryRepository.findByExistsBrigade(agencyCode).stream()
-                .collect(Collectors.toMap(RouteEntity::getRouteId, Function.identity()));
     }
 
     @Transactional(readOnly = true)

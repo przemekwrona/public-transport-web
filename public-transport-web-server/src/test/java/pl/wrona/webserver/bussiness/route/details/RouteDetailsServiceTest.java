@@ -60,7 +60,6 @@ class RouteDetailsServiceTest {
         TripEntity mainFront = mainFront(route);
 
         when(routeQueryService.findRouteByAgencyCodeAndRouteCode("WAWA", "00001")).thenReturn(route);
-        when(tripQueryService.mapByExistsBrigade("WAWA", route)).thenReturn(Map.of());
         when(tripQueryService.findByAgencyCodeAndLineAndName("WAWA", "L1", "Chmielnik - Pińczów")).thenReturn(List.of(mainFront));
         when(agencyStopNameService.findOverrides(eq("WAWA"), any())).thenReturn(Map.of());
         when(stopTimeService.getAllStopTimesByTrip(mainFront)).thenReturn(List.of(
@@ -94,7 +93,6 @@ class RouteDetailsServiceTest {
         StopEntity pinczow = stop(30L, 200L);
 
         when(routeQueryService.findRouteByAgencyCodeAndRouteCode("WAWA", "00001")).thenReturn(route);
-        when(tripQueryService.mapByExistsBrigade("WAWA", route)).thenReturn(Map.of());
         when(tripQueryService.findByAgencyCodeAndLineAndName("WAWA", "L1", "Chmielnik - Pińczów")).thenReturn(List.of());
         when(agencyStopNameService.findOverrides(eq("WAWA"), any())).thenReturn(Map.of());
         when(stopService.mapStopByIdsIn(anyList())).thenReturn(Map.of(10L, chmielnik, 30L, pinczow));

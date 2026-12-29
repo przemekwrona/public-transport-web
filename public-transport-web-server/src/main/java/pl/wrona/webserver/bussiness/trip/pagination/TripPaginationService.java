@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import pl.wrona.webserver.bussiness.route.RouteQueryService;
 import pl.wrona.webserver.bussiness.stop.name.AgencyStopNameService;
 import pl.wrona.webserver.bussiness.trip.TripProfileQueryService;
-import pl.wrona.webserver.bussiness.trip.TripQueryService;
 import pl.wrona.webserver.bussiness.trip.TripRepository;
 import pl.wrona.webserver.core.AgencyService;
 import pl.wrona.webserver.core.StopService;
@@ -44,7 +43,6 @@ public class TripPaginationService {
     private StopService stopService;
     private AgencyService agencyService;
 
-    private TripQueryService tripQueryService;
     private TripProfileQueryService tripProfileQueryService;
     private RouteQueryService routeQueryService;
     private AgencyStopNameService agencyStopNameService;
@@ -67,8 +65,6 @@ public class TripPaginationService {
 
         Map<TripEntity, Set<TripProfileEntity>> dictProfiles = tripProfileQueryService.dictAllByTrip(routeEntity);
 
-        Map<Long, TripEntity> tripInBrigadeDictionary = tripQueryService.mapByExistsBrigade(instance, routeEntity);
-
         List<Long> stopsIds = dictTrips.keySet().stream()
                 .map(route -> List.of(route.getOriginStopId(), route.getDestinationStopId()))
                 .flatMap(List::stream)
@@ -86,9 +82,9 @@ public class TripPaginationService {
 
         List<RouteDetails> tripsResponse = dictTrips.keySet().stream()
                 .map(route -> new RouteDetails()
-                        .route(applyRouteStopNames(RouteMapper.map(route, stopDictionary, Map.of(), territories), agencyNames))
+                        .route(applyRouteStopNames(RouteMapper.map(route, stopDictionary, territories), agencyNames))
                         .trips(dictTrips.get(route).stream()
-                                .map(trip -> applyTripStopNames(TripPaginationService.map(trip, dictProfiles, tripInBrigadeDictionary), trip, agencyNames))
+                                .map(trip -> applyTripStopNames(TripPaginationService.map(trip, dictProfiles), trip, agencyNames))
                                 .sorted(Comparator
                                         .comparing(Trip::getIsMainVariant).reversed()
                                         .thenComparing(Trip::getName))
@@ -131,7 +127,7 @@ public class TripPaginationService {
         return Stream.concat(left.stream(), right.stream()).toList();
     }
 
-    public static Trip map(TripEntity trip, Map<TripEntity, Set<TripProfileEntity>> dictProfiles, Map<Long, TripEntity> tripWithBrigades) {
+    public static Trip map(TripEntity trip, Map<TripEntity, Set<TripProfileEntity>> dictProfiles) {
         return new Trip()
                 .tripId(new TripId1()
                         .routeId(new RouteId()
@@ -155,7 +151,6 @@ public class TripPaginationService {
                 .headsign(trip.getHeadsign())
                 .createdAt(trip.getCreatedAt())
                 .updatedAt(trip.getUpdatedAt())
-                .matchAnyBrigade(tripWithBrigades.containsKey(trip.getTripId()))
                 .profile(dictProfiles.get(trip).stream()
                         .map(profile -> new ProfileShortcut()
                                 .trafficMode(TripTrafficModeMapper.map(profile.getTrafficMode()))

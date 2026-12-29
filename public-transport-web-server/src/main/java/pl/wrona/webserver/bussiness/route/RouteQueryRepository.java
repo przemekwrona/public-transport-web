@@ -35,12 +35,6 @@ public interface RouteQueryRepository extends JpaRepository<RouteEntity, String>
     RouteEntity findByAgencyCodeAndRouteId(@Param("agency") AgencyEntity agencyEntity, @Param("name") String name, @Param("line") String line);
 
     @Query("""
-            SELECT r FROM TripEntity t JOIN t.route r
-            WHERE r.agency.agencyCode = :agencyCode
-                AND EXISTS (SELECT 1 FROM BrigadeEventEntity e WHERE e.tripProfile.trip.tripId = t.tripId)""")
-    List<RouteEntity> findByExistsBrigade(@Param("agencyCode") String agencyCode);
-
-    @Query("""
             SELECT r.version FROM RouteEntity r
             WHERE r.agency.agencyCode = :agencyCode AND r.line = :line AND r.name = :name
             ORDER BY r.version DESC FETCH FIRST 1 ROWS ONLY""")
