@@ -50,7 +50,6 @@ public class RouteDetailsService {
     })
     public RouteDetails getRouteDetails(String instance, String routeCode) {
         var route = routeQueryService.findRouteByAgencyCodeAndRouteCode(instance, routeCode);
-        var tripWithBrigades = tripQueryService.mapByExistsBrigade(instance, route);
 
         var tripEntities = tripQueryService.findByAgencyCodeAndLineAndName(instance, route.getLine(), route.getName());
 
@@ -63,7 +62,7 @@ public class RouteDetailsService {
         var agencyNames = agencyStopNameService.findOverrides(instance, stopIds);
 
         var trips = tripEntities.stream()
-                .map(tripEntity -> applyTripStopNames(TripMapper.map(tripEntity, tripWithBrigades), tripEntity, agencyNames))
+                .map(tripEntity -> applyTripStopNames(TripMapper.map(tripEntity), tripEntity, agencyNames))
                 .toList();
 
         var mainTripStops = tripEntities.stream()
@@ -86,7 +85,7 @@ public class RouteDetailsService {
         addTerritoryId(territoryIds, stopDictionary.get(route.getDestinationStopId()));
         Map<Long, TerritorialUnitEntity> territoriesDictionary = territoriesById(territoryIds);
 
-        Route mappedRoute = RouteMapper.map(route, stopDictionary, Map.of(), territoriesDictionary);
+        Route mappedRoute = RouteMapper.map(route, stopDictionary, territoriesDictionary);
         agencyStopNameService.apply(agencyNames, mappedRoute.getOriginStop(), mappedRoute.getDestinationStop());
 
         return new RouteDetails()

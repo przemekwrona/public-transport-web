@@ -14,7 +14,6 @@ import pl.wrona.webserver.core.agency.TripGeometryEntity;
 import pl.wrona.webserver.core.agency.TripProfileEntity;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @UtilityClass
@@ -65,7 +64,7 @@ public class TripMapper {
         tripGeometry.setGeometry(geometry);
     }
 
-    public Trip map(TripEntity trip, Map<Long, TripEntity> tripWithBrigades) {
+    public Trip map(TripEntity trip) {
         return new Trip()
                 .tripId(new TripId1()
                         .routeId(new RouteId()

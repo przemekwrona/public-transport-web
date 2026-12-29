@@ -10,9 +10,6 @@ import pl.wrona.webserver.exception.BusinessException;
 import pl.wrona.webserver.security.PreAgencyAuthorize;
 
 import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -58,15 +55,6 @@ public class TripQueryService {
     })
     public List<TripEntity> findByAgencyAndRouteCodeAndVariantMode(String instance, String routeCode, TripVariantMode variantMode) {
         return tripQueryRepository.findByAgencyAndRouteCodeAndVariantMode(instance, routeCode, variantMode);
-    }
-
-    public List<TripEntity> findByExistsBrigade(String agency, RouteEntity routeEntity) {
-        return tripQueryRepository.findByExistsBrigade(agency, routeEntity);
-    }
-
-    public Map<Long, TripEntity> mapByExistsBrigade(String agency, RouteEntity routeEntity) {
-        return findByExistsBrigade(agency, routeEntity).stream()
-                .collect(Collectors.toMap(TripEntity::getTripId, Function.identity()));
     }
 
     public boolean existsTripInBrigade(TripEntity trip) {

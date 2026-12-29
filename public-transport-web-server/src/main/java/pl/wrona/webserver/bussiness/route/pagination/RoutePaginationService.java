@@ -37,12 +37,11 @@ public class RoutePaginationService {
                 .flatMap(List::stream)
                 .toList();
 
-        var routesWithBrigades = routeQueryService.findByExistsBrigade(instance);
         var agencyNames = agencyStopNameService.findOverrides(instance, stopsIds);
 
         var items = routes.stream()
                 .map(route -> {
-                    Route mapped = RouteMapper.map(route, stopService.mapStopByIdsIn(stopsIds), routesWithBrigades, Map.of());
+                    Route mapped = RouteMapper.map(route, stopService.mapStopByIdsIn(stopsIds), Map.of());
                     if (mapped != null) {
                         agencyStopNameService.apply(agencyNames, mapped.getOriginStop(), mapped.getDestinationStop());
                     }

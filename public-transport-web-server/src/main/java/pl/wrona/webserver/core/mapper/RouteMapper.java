@@ -16,7 +16,7 @@ import java.util.Optional;
 @UtilityClass
 public class RouteMapper {
 
-    public Route map(RouteEntity routeEntity, Map<Long, StopEntity> stops, Map<Long, RouteEntity> routeWithBrigades, Map<Long, TerritorialUnitEntity> territories) {
+    public Route map(RouteEntity routeEntity, Map<Long, StopEntity> stops, Map<Long, TerritorialUnitEntity> territories) {
         var originStop = Optional.ofNullable(stops.get(routeEntity.getOriginStopId()));
         var destinationStop = Optional.ofNullable(stops.get(routeEntity.getDestinationStopId()));
 
