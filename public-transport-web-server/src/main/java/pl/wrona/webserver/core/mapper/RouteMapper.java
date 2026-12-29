@@ -54,8 +54,7 @@ public class RouteMapper {
                                 .lat(destinationTerritoryOpt.map(TerritorialUnitEntity::getCentroidLat).orElse(null))
                                 .lon(destinationTerritoryOpt.map(TerritorialUnitEntity::getCentroidLon).orElse(null)))
                         .description(routeEntity.getDescription())
-                        .via(routeEntity.getVia())
-                        .matchAnyBrigade(routeWithBrigades.containsKey(routeEntity.getRouteId())))
+                        .via(routeEntity.getVia()))
                 .orElse(null);
     }
 
