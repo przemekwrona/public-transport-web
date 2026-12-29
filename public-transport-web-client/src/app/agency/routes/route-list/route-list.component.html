@@ -52,14 +52,11 @@
                     <img [src]="'/assets/media/brand-logos/google.svg'" alt="" class="size-4 shrink-0"></span>
                   }
                 </div>
-                @if (route.matchAnyBrigade) {
-                  <span class="text-2sm text-danger">Nie można usunąć. Trasy są przypisane do brygad</span>
-                }
               </div>
             </div>
             <div class="flex items-center flex-wrap md:flex-nowrap gap-1.5">
               <!--                    <button (click)="downloadPdf(route)" class="btn btn-sm btn-danger shrink-0">PDF</button>-->
-              <button [disabled]="route.matchAnyBrigade" (click)="deleteRoute(route)" class="btn btn-sm btn-dark shrink-0">
+              <button (click)="deleteRoute(route)" class="btn btn-sm btn-dark shrink-0">
                 <span>Usuń</span>
                 <!--                        <i class="ki-filled ki-cross-square"></i>-->
               </button>
